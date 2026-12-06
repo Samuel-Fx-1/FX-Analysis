@@ -18,6 +18,23 @@ Every number is either computed from the candles shown on the page or explicitly
 - **Price alerts** evaluated against the latest price, and **PDF export** built with jsPDF from computed values only.
 - **Loading skeletons per section**, per-section error boundaries, keyboard-accessible controls and a mobile-first layout.
 
+## TradingView widgets
+
+All market widgets are the **official free TradingView Web Components** loaded from `widgets.tradingview-widget.com`. No TradingView data is scraped and no unofficial TradingView library is used.
+
+| Widget | Element | Where | Symbol filter |
+| --- | --- | --- | --- |
+| Ticker Tape | `tv-ticker-tape` | Header | Selected pair plus the watchlist |
+| Mini Chart | `tv-mini-chart` | Header | Selected pair |
+| Advanced Chart | `tv-advanced-chart` | Multi-Timeframe | Selected pair, interval follows the timeframe switcher |
+| Technical Analysis | `tv-technical-analysis` | Technical Analysis | Selected pair |
+| Economic Calendar | `tv-economic-calendar` | Macro | `countries` derived from the pair's currencies |
+| Forex Table / heat map | `tv-forex-table` | Macro | `currencies` derived from the pair |
+
+Symbol formats follow TradingView's `{EXCHANGE}:{NAME}` convention: `FX:EURUSD` for forex, `OANDA:XAUUSD` for spot gold and `TVC:SPX`, `TVC:NDX`, `TVC:DJI`, `TVC:DAX` for the indices. Widgets are lazy-loaded with an `IntersectionObserver`, updated through attributes so changing the symbol does not reload them, and removed on unmount. If TradingView is blocked (ad blocker, offline network or firewall), a friendly fallback with a retry button is shown. TradingView's own branding and attribution are never hidden.
+
+The header clock lives in its own memoized component, so the widgets are not re-rendered every second.
+
 ## Stack
 
 React 19, TypeScript, Vite 7, Tailwind CSS 4, `lightweight-charts` 5, jsPDF, Vitest. Serverless `/api` routes run as Vercel functions in production and are emulated by a Vite middleware plugin in development, so API keys never reach the browser.
@@ -52,7 +69,7 @@ Only server-side names exist; nothing is prefixed with `VITE_`. Never commit `.e
 | `npm test` | Vitest run (unit tests) |
 | `npm run test:watch` | Vitest watch mode |
 
-There is no ESLint configuration in this repository, so no lint script exists.
+There is no ESLint configuration in this repository, so no lint script exists. `npm test` includes the TradingView symbol, interval, country-filter and config mappings.
 
 ## How the numbers are produced
 
