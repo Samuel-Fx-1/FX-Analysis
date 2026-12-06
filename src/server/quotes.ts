@@ -2,6 +2,7 @@ import { createTtlCache } from '../lib/market/cache';
 import { DEFAULT_QUOTE_SYMBOLS, findInstrument } from '../lib/market/instruments';
 import { createTwelveDataProvider } from '../lib/market/twelveData';
 import type { Instrument, MarketSnapshot } from '../types/market';
+import { redactSecrets } from './redact';
 
 /**
  * Twelve Data bills 1 credit per symbol, so the request is capped at 8 symbols
@@ -16,21 +17,38 @@ const inFlight = new Map<string, Promise<MarketSnapshot>>();
 export interface ApiResult {
   status: number;
   body: unknown;
-  cacheable: boolean;
+  /** Seconds a shared cache may reuse this payload; omitted means no-store. */
+  maxAge?: number;
+  /** Extra seconds a CDN may serve stale while it revalidates. */
+  staleWhileRevalidate?: number;
 }
 
-export function resolveQuoteInstruments(symbolsParam: string | null): Instrument[] {
+export interface QuoteSymbolSelection {
+  instruments: Instrument[];
+  /** Requested symbols that are not on the supported list. Never echoed back. */
+  unknown: string[];
+  /** More unique symbols than one provider call may bill. */
+  overflow: boolean;
+}
+
+export function resolveQuoteInstruments(symbolsParam: string | null): QuoteSymbolSelection {
   const requested = (symbolsParam ?? '')
     .split(',')
     .map((symbol) => symbol.trim())
     .filter(Boolean);
 
   const symbols = requested.length > 0 ? requested : DEFAULT_QUOTE_SYMBOLS;
-  const unique = [...new Set(symbols)].slice(0, MAX_SYMBOLS);
+  const unique = [...new Set(symbols)];
+  const capped = unique.slice(0, MAX_SYMBOLS);
+  const unknown = capped.filter((symbol) => !findInstrument(symbol));
 
-  return unique
-    .map((symbol) => findInstrument(symbol))
-    .filter((instrument): instrument is Instrument => Boolean(instrument));
+  return {
+    instruments: capped
+      .map((symbol) => findInstrument(symbol))
+      .filter((instrument): instrument is Instrument => Boolean(instrument)),
+    unknown,
+    overflow: unique.length > MAX_SYMBOLS,
+  };
 }
 
 async function fetchSnapshot(apiKey: string, instruments: Instrument[], key: string): Promise<MarketSnapshot> {
@@ -78,12 +96,30 @@ export async function handleQuotesRequest(
   apiKey: string | undefined,
   symbolsParam: string | null = null,
 ): Promise<ApiResult> {
-  const instruments = resolveQuoteInstruments(symbolsParam);
-  if (instruments.length === 0) {
+  const selection = resolveQuoteInstruments(symbolsParam);
+  if (selection.overflow) {
     return {
       status: 400,
-      body: { error: { code: 'unknown_symbols', message: 'No known symbols were requested.' } },
-      cacheable: false,
+      body: {
+        error: {
+          code: 'too_many_symbols',
+          message: `One request may quote at most ${MAX_SYMBOLS} symbols.`,
+        },
+      },
+    };
+  }
+  if (selection.unknown.length > 0) {
+    return {
+      status: 400,
+      body: {
+        error: { code: 'invalid_symbol', message: 'A requested symbol is not on the supported list.' },
+      },
+    };
+  }
+  if (selection.instruments.length === 0) {
+    return {
+      status: 400,
+      body: { error: { code: 'invalid_symbol', message: 'No supported symbols were requested.' } },
     };
   }
 
@@ -96,22 +132,24 @@ export async function handleQuotesRequest(
           message: 'TWELVE_DATA_API_KEY is not set, so the app is rendering demo data.',
         },
       },
-      cacheable: false,
     };
   }
 
   try {
-    return { status: 200, body: await getLiveSnapshot(apiKey, instruments), cacheable: true };
+    const snapshot = await getLiveSnapshot(apiKey, selection.instruments);
+    return { status: 200, body: snapshot, maxAge: CACHE_TTL_MS / 1000, staleWhileRevalidate: 30 };
   } catch (error) {
     return {
       status: 502,
       body: {
         error: {
           code: 'provider_error',
-          message: error instanceof Error ? error.message : 'Market data provider failed',
+          message: redactSecrets(
+            error instanceof Error ? error.message : 'Market data provider failed',
+            apiKey,
+          ),
         },
       },
-      cacheable: false,
     };
   }
 }

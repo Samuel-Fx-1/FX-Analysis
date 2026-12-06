@@ -55,7 +55,7 @@ export function TechnicalAnalysis({ data, instrument }: TechnicalAnalysisProps) 
 
       <div className="rounded-xl border border-border-subtle bg-bg-card/40 p-2">
         <div className="px-1 pb-2">
-          <h4 className="text-xs font-bold text-text-primary">TradingView Technical Rating</h4>
+          <h3 className="text-xs font-bold text-text-primary">TradingView Technical Rating</h3>
           <p className="text-[10px] text-text-muted">
             Buy/sell rating for {instrument.label} from TradingView&apos;s own oscillators and moving averages.
           </p>
@@ -120,7 +120,7 @@ export function TechnicalAnalysis({ data, instrument }: TechnicalAnalysisProps) 
           <SubSection title="Momentum">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-bg-elevated/50 rounded-xl p-4 border border-border-subtle text-center">
-                <h4 className="text-xs font-bold text-text-primary mb-2">RSI (14) — {label}</h4>
+                <h3 className="text-xs font-bold text-text-primary mb-2">RSI (14) — {label}</h3>
                 <RSIGauge value={analysis.rsi14 === null ? 50 : Math.round(analysis.rsi14)} />
                 <p className="text-[10px] text-text-muted mt-2">
                   {analysis.rsi14 === null ? 'Not available.' : `RSI ${analysis.rsi14.toFixed(1)}`}
@@ -128,7 +128,7 @@ export function TechnicalAnalysis({ data, instrument }: TechnicalAnalysisProps) 
               </div>
 
               <div className="bg-bg-elevated/50 rounded-xl p-4 border border-border-subtle text-center">
-                <h4 className="text-xs font-bold text-text-primary mb-2">Stochastic (14,3,3)</h4>
+                <h3 className="text-xs font-bold text-text-primary mb-2">Stochastic (14,3,3)</h3>
                 <div className="flex justify-center gap-6 my-2">
                   <div>
                     <div className="text-2xl font-bold price-font text-bull">
@@ -151,7 +151,7 @@ export function TechnicalAnalysis({ data, instrument }: TechnicalAnalysisProps) 
               </div>
 
               <div className="bg-bg-elevated/50 rounded-xl p-4 border border-border-subtle">
-                <h4 className="text-xs font-bold text-text-primary mb-1">MACD (12,26,9)</h4>
+                <h3 className="text-xs font-bold text-text-primary mb-1">MACD (12,26,9)</h3>
                 <MACDChart
                   macd={analysis.macd.series.macd.map((point) => point.value)}
                   signal={analysis.macd.series.signal.map((point) => point.value)}

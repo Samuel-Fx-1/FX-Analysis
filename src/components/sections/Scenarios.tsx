@@ -2,8 +2,8 @@ import { Scale } from 'lucide-react';
 import type { SymbolAnalysis } from '../../hooks/useSymbolAnalysis';
 import type { Instrument } from '../../types/market';
 import { formatPrice } from '../../lib/market/format';
-import { SCENARIO_WEIGHTS as W } from '../../lib/analysis/engine';
-import { Badge, BulletPoint, SectionCard, SubSection } from '../ui';
+import { Badge, SectionCard } from '../ui';
+import { MethodologyPanel } from '../panels/Methodology';
 import { SectionSkeleton } from '../Skeleton';
 
 const COLORS = ['#10b981', '#ef4444', '#f59e0b'];
@@ -15,8 +15,8 @@ export function Scenarios({ data, instrument }: { data: SymbolAnalysis; instrume
     <SectionCard
       id="scenarios"
       number="08"
-      title="Scenario Probabilities"
-      subtitle="Derived from the rule score and ATR-based trade plan"
+      title="Scenario Model Scores"
+      subtitle="Rule-derived weights from the score and ATR plan — not backtested probabilities"
       icon={<Scale size={18} />}
       accent="info"
     >
@@ -30,7 +30,7 @@ export function Scenarios({ data, instrument }: { data: SymbolAnalysis; instrume
             </Badge>
             <span className="text-[10px] text-text-muted">
               Score {report.score > 0 ? '+' : ''}
-              {report.score}/100 · probabilities sum to 100%
+              {report.score}/100 · model scores total 100
             </span>
           </div>
 
@@ -40,43 +40,43 @@ export function Scenarios({ data, instrument }: { data: SymbolAnalysis; instrume
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-text-secondary">{scenario.label}</span>
                   <span className="font-bold price-font" style={{ color: COLORS[index % COLORS.length] }}>
-                    {scenario.probability}%
+                    {scenario.modelScore}/100
                   </span>
                 </div>
-                <div className="h-2.5 bg-bg-elevated rounded-full overflow-hidden">
+                <div
+                  role="progressbar"
+                  aria-label={`${scenario.label} model score`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={scenario.modelScore}
+                  className="h-2.5 overflow-hidden rounded-full bg-bg-elevated"
+                >
                   <div
                     className="h-full rounded-full"
-                    style={{ width: `${scenario.probability}%`, backgroundColor: COLORS[index % COLORS.length] }}
+                    style={{ width: `${scenario.modelScore}%`, backgroundColor: COLORS[index % COLORS.length] }}
                   />
                 </div>
-                <p className="text-[10px] text-text-secondary leading-snug">{scenario.condition}</p>
-                <p className="text-[10px] text-text-muted leading-snug">Invalidation: {scenario.invalidation}</p>
+                <p className="text-[10px] leading-snug text-text-secondary">{scenario.condition}</p>
+                <p className="text-[10px] leading-snug text-text-muted">Invalidation: {scenario.invalidation}</p>
               </div>
             ))}
           </div>
 
-          <SubSection title="How the probabilities are produced">
-            <BulletPoint>
-              The continuation case starts at {W.continuationBase}% and moves {W.continuationPerPoint} points per rule-score
-              point, clamped to {W.continuationMin}–{W.continuationMax}%.
-            </BulletPoint>
-            <BulletPoint>
-              The counter-trend case starts at {W.counterBase}% and grows {W.counterPerPoint} points per absolute score
-              point, clamped to {W.counterMin}–{W.counterMax}%; the range case is the remainder.
-            </BulletPoint>
-            <BulletPoint variant="warning">
-              These are rule-derived weights, not statistical probabilities. They are not a forecast of returns.
-            </BulletPoint>
-          </SubSection>
+          <p className="text-[10px] leading-snug text-text-muted">
+            A model score is a rule-derived weight, not the chance of that scenario happening and not a forecast of
+            returns.
+          </p>
 
           {report.plan && (
-            <div className="bg-bg-elevated/30 rounded-lg p-3 border border-border-subtle text-[11px] text-text-secondary">
+            <div className="rounded-lg border border-border-subtle bg-bg-elevated/30 p-3 text-[11px] text-text-secondary">
               Plan reference: entry {formatPrice(report.plan.entryLow, instrument.precision)}–
               {formatPrice(report.plan.entryHigh, instrument.precision)}, stop {formatPrice(report.plan.stop, instrument.precision)},
               targets {formatPrice(report.plan.target1, instrument.precision)} /{' '}
               {formatPrice(report.plan.target2, instrument.precision)}.
             </div>
           )}
+
+          <MethodologyPanel />
         </>
       )}
     </SectionCard>

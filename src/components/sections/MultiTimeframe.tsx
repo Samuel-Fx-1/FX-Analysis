@@ -54,7 +54,7 @@ export function MultiTimeframe({ data, instrument }: { data: SymbolAnalysis; ins
           <div className="rounded-xl border border-border-subtle bg-bg-card/40 p-2">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2">
               <div>
-                <h4 className="text-xs font-bold text-text-primary">TradingView Advanced Chart</h4>
+                <h3 className="text-xs font-bold text-text-primary">TradingView Advanced Chart</h3>
                 <p className="text-[10px] text-text-muted">
                   {instrument.label} · {timeframeLabel(chartTimeframe)} · official TradingView widget, updates in place
                 </p>

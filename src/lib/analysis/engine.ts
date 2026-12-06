@@ -30,7 +30,11 @@ export interface TradePlan {
 export interface Scenario {
   id: string;
   label: string;
-  probability: number;
+  /**
+   * Rule-derived weight out of 100. Not an observed frequency: there is no
+   * backtest behind it, so the UI must never call it a probability.
+   */
+  modelScore: number;
   condition: string;
   invalidation: string;
 }
@@ -328,43 +332,43 @@ export function buildScenarios(score: number, plan: TradePlan | null): Scenario[
 
   if (!plan) {
     return [
-      { id: 'range', label: 'Range / no trade', probability: 100, condition: 'No ATR-based plan available.', invalidation: '—' },
+      { id: 'range', label: 'Range / no trade', modelScore: 100, condition: 'No ATR-based plan available.', invalidation: '—' },
     ];
   }
 
   const continuation = plan.direction === 'long' ? 'upward' : 'downward';
 
-  // Round first, then give the remainder to the range case so the three
-  // probabilities always add up to exactly 100.
-  const continuationProbability = Math.round(aligned);
-  let counterProbability = Math.round(counter);
-  if (continuationProbability + counterProbability > weights.directionalCeiling) {
-    counterProbability = Math.max(
+  // Round first, then give the remainder to the range case so the three model
+  // scores always add up to exactly 100.
+  const continuationScore = Math.round(aligned);
+  let counterScore = Math.round(counter);
+  if (continuationScore + counterScore > weights.directionalCeiling) {
+    counterScore = Math.max(
       weights.counterMin,
-      weights.directionalCeiling - continuationProbability,
+      weights.directionalCeiling - continuationScore,
     );
   }
-  const rangeProbability = 100 - continuationProbability - counterProbability;
+  const rangeScore = 100 - continuationScore - counterScore;
 
   return [
     {
       id: 'continuation',
       label: `${plan.direction === 'long' ? 'Bullish' : 'Bearish'} continuation`,
-      probability: continuationProbability,
+      modelScore: continuationScore,
       condition: `Price holds the ${plan.entryLow}–${plan.entryHigh} entry zone and moves ${continuation} through ${plan.target1}.`,
       invalidation: `A close beyond the invalidation level ${plan.stop} cancels the setup.`,
     },
     {
       id: 'counter',
       label: plan.direction === 'long' ? 'Bearish reversal' : 'Bullish reversal',
-      probability: counterProbability,
+      modelScore: counterScore,
       condition: `Price rejects the entry zone and closes beyond ${plan.stop}, targeting the opposite side of the range.`,
       invalidation: `A reclaim of ${plan.entryMid} invalidates the reversal.`,
     },
     {
       id: 'range',
       label: 'Range / chop',
-      probability: rangeProbability,
+      modelScore: rangeScore,
       condition: `Price stays between ${plan.entryLow} and ${plan.target1} without a confirmed break.`,
       invalidation: `A decisive close outside either boundary ends the range case.`,
     },
