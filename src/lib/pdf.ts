@@ -65,9 +65,9 @@ export function exportAnalysisPdf({ report, instrument, analysis, sourceLabel }:
   }
   y += 6;
 
-  line('Scenario probabilities', 13);
+  line('Scenario model scores (rule weights, not probabilities)', 13);
   for (const scenario of report.scenarios) {
-    line(`${scenario.probability}% ${scenario.label} — ${scenario.condition} Invalidation: ${scenario.invalidation}`, 9, 13);
+    line(`${scenario.modelScore}/100 ${scenario.label} — ${scenario.condition} Invalidation: ${scenario.invalidation}`, 9, 13);
   }
   y += 6;
 

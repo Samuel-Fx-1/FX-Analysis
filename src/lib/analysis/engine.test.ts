@@ -92,12 +92,12 @@ describe('buildReport', () => {
     expect(plan.target2Pips / plan.stopPips).toBeCloseTo(2.5, 1);
   });
 
-  it('makes scenario probabilities sum to exactly 100', () => {
-    const total = report.scenarios.reduce((sum, scenario) => sum + scenario.probability, 0);
+  it('makes scenario model scores sum to exactly 100', () => {
+    const total = report.scenarios.reduce((sum, scenario) => sum + scenario.modelScore, 0);
     expect(total).toBe(100);
     for (const scenario of report.scenarios) {
-      expect(scenario.probability).toBeGreaterThanOrEqual(0);
-      expect(scenario.probability).toBeLessThanOrEqual(100);
+      expect(scenario.modelScore).toBeGreaterThanOrEqual(0);
+      expect(scenario.modelScore).toBeLessThanOrEqual(100);
       expect(scenario.condition.length).toBeGreaterThan(0);
     }
   });
@@ -112,8 +112,8 @@ describe('buildReport', () => {
     expect(again.score).toBe(report.score);
     expect(again.bias).toBe(report.bias);
     expect(again.plan?.stop).toBe(report.plan?.stop);
-    expect(again.scenarios.map((scenario) => scenario.probability)).toEqual(
-      report.scenarios.map((scenario) => scenario.probability),
+    expect(again.scenarios.map((scenario) => scenario.modelScore)).toEqual(
+      report.scenarios.map((scenario) => scenario.modelScore),
     );
   });
 
@@ -158,11 +158,11 @@ describe('buildScenarios', () => {
   it('totals exactly 100 for every possible score', () => {
     for (let score = -100; score <= 100; score += 1) {
       const scenarios = buildScenarios(score, plan);
-      const total = scenarios.reduce((sum, scenario) => sum + scenario.probability, 0);
+      const total = scenarios.reduce((sum, scenario) => sum + scenario.modelScore, 0);
       expect(total).toBe(100);
       for (const scenario of scenarios) {
-        expect(scenario.probability).toBeGreaterThanOrEqual(0);
-        expect(scenario.probability).toBeLessThanOrEqual(100);
+        expect(scenario.modelScore).toBeGreaterThanOrEqual(0);
+        expect(scenario.modelScore).toBeLessThanOrEqual(100);
       }
     }
   });
@@ -170,19 +170,19 @@ describe('buildScenarios', () => {
   it('totals exactly 100 for a short plan as well', () => {
     for (const score of [-100, -55, -20, 0, 20, 55, 100]) {
       const scenarios = buildScenarios(score, { ...plan, direction: 'short' });
-      expect(scenarios.reduce((sum, scenario) => sum + scenario.probability, 0)).toBe(100);
+      expect(scenarios.reduce((sum, scenario) => sum + scenario.modelScore, 0)).toBe(100);
     }
   });
 
   it('returns a single 100% range case when there is no plan', () => {
     expect(buildScenarios(42, null)).toEqual([
-      expect.objectContaining({ id: 'range', probability: 100 }),
+      expect.objectContaining({ id: 'range', modelScore: 100 }),
     ]);
   });
 
   it('leans towards the trade direction when the score is strongly aligned', () => {
     const continuation = (direction: 'long' | 'short') =>
-      buildScenarios(90, { ...plan, direction }).find((scenario) => scenario.id === 'continuation')?.probability;
+      buildScenarios(90, { ...plan, direction }).find((scenario) => scenario.id === 'continuation')?.modelScore;
 
     expect(continuation('long')).toBeGreaterThan(50);
     expect(continuation('short')).toBeGreaterThan(50);
