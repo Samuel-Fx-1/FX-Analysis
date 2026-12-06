@@ -83,7 +83,7 @@ ESLint runs on the flat config in `eslint.config.js` and includes the React hook
 
 ## Tests
 
-`npm test` covers pip value and USD conversion (FX, JPY, gold), position sizing and rounding, risk/reward and pips between, the rule score bounds and bias thresholds, plan invariants, scenario probabilities summing to 100, indicator maths, journal statistics/expectancy and timezone-aware session states. 50 assertions across 6 files.
+`npm test` covers pip value and USD conversion (FX, JPY, gold, EUR-quoted indices), position sizing and rounding, risk/reward and pips between, the rule score bounds and bias thresholds, plan invariants, scenario probabilities summing to 100 across the whole score range, pip distances agreeing with the printed plan prices for FX, JPY and gold, indicator maths, journal statistics/expectancy and timezone-aware session states. `npm run verify` chains typecheck, lint, tests and build.
 
 ## Data sources
 
