@@ -4,13 +4,19 @@ import { getTimeframe } from '../lib/market/timeframes';
 import { fetchCandles } from '../lib/market/twelveDataCandles';
 import type { CandleSeries } from '../types/candle';
 import type { ApiResult } from './quotes';
+import { redactSecrets } from './redact';
 
 /** One /time_series call costs 1 credit, so a 60s cache keeps usage minimal. */
 const CACHE_TTL_MS = 60_000;
 const cache = createTtlCache<CandleSeries>(CACHE_TTL_MS, 64);
 const inFlight = new Map<string, Promise<CandleSeries>>();
 
-async function loadCandles(apiKey: string, symbol: string, timeframeId: string): Promise<CandleSeries> {
+async function loadCandles(
+  apiKey: string,
+  symbol: string,
+  timeframeId: string,
+  fetchImpl: typeof fetch,
+): Promise<CandleSeries> {
   const timeframe = getTimeframe(timeframeId);
   if (!timeframe) throw new Error(`Unsupported timeframe: ${timeframeId}`);
 
@@ -24,7 +30,7 @@ async function loadCandles(apiKey: string, symbol: string, timeframeId: string):
   const pending = inFlight.get(key);
   if (pending) return pending;
 
-  const request = fetchCandles({ apiKey, instrument, timeframe }).then(({ candles, meta }) => {
+  const request = fetchCandles({ apiKey, fetchImpl, instrument, timeframe }).then(({ candles, meta }) => {
     const series: CandleSeries = { candles, meta };
     cache.set(key, series);
     return series;
@@ -42,6 +48,7 @@ export async function handleCandlesRequest(
   timeframeId: string | null,
   symbol: string | null,
   apiKey: string | undefined,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<ApiResult> {
   const timeframe = getTimeframe(timeframeId);
   if (!timeframe) {
@@ -50,7 +57,6 @@ export async function handleCandlesRequest(
       body: {
         error: { code: 'invalid_timeframe', message: 'Supported timeframes: 15m, 1h, 4h, 1d, 1w.' },
       },
-      cacheable: false,
     };
   }
 
@@ -59,7 +65,6 @@ export async function handleCandlesRequest(
     return {
       status: 400,
       body: { error: { code: 'invalid_symbol', message: 'Unknown or missing symbol.' } },
-      cacheable: false,
     };
   }
 
@@ -72,22 +77,24 @@ export async function handleCandlesRequest(
           message: 'TWELVE_DATA_API_KEY is not set, so the app is rendering demo candles.',
         },
       },
-      cacheable: false,
     };
   }
 
   try {
-    return { status: 200, body: await loadCandles(apiKey, instrument.symbol, timeframe.id), cacheable: true };
+    const series = await loadCandles(apiKey, instrument.symbol, timeframe.id, fetchImpl);
+    return { status: 200, body: series, maxAge: CACHE_TTL_MS / 1000, staleWhileRevalidate: 120 };
   } catch (error) {
     return {
       status: 502,
       body: {
         error: {
           code: 'provider_error',
-          message: error instanceof Error ? error.message : 'Market data provider failed',
+          message: redactSecrets(
+            error instanceof Error ? error.message : 'Market data provider failed',
+            apiKey,
+          ),
         },
       },
-      cacheable: false,
     };
   }
 }

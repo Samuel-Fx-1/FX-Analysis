@@ -54,7 +54,11 @@ export function Macro({ instrument }: { instrument: Instrument }) {
               the weekly change is {report.changeNet >= 0 ? '+' : ''}
               {report.changeNet.toLocaleString()}.
             </BulletPoint>
-            <BulletPoint>Source: CFTC Legacy Futures Only report, published weekly (Tuesday positions, Friday release).</BulletPoint>
+            <BulletPoint>
+              Source: CFTC Legacy Futures Only report, served here from the{' '}
+              {report.source === 'cftc-socrata' ? 'Socrata API' : 'weekly archive file'}. Published weekly
+              (Tuesday positions, Friday release).
+            </BulletPoint>
           </>
         ) : (
           <BulletPoint variant="warning">

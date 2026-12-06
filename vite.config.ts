@@ -4,9 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import type { ViteDevServer } from "vite";
-import { handleCandlesRequest } from "./src/server/candles";
-import { handleCotRequest } from "./src/server/cot";
-import { handleQuotesRequest } from "./src/server/quotes";
+import { clientIdFromHeaders, createApiRouterFromEnv } from "./src/server/api";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,39 +18,33 @@ function marketDataApi(env: Record<string, string>) {
     name: "market-data-api",
     apply: "serve" as const,
     configureServer(server: ViteDevServer) {
+      const api = createApiRouterFromEnv(env);
+
       server.middlewares.use("/api", (req, res) => {
         const url = new URL(req.url ?? "/", "http://localhost");
-        const apiKey = env.TWELVE_DATA_API_KEY;
-
-        let request: Promise<{ status: number; body: unknown; cacheable: boolean }>;
-        switch (url.pathname) {
-          case "/quotes":
-            request = handleQuotesRequest(apiKey, url.searchParams.get("symbols"));
-            break;
-          case "/candles":
-            request = handleCandlesRequest(
-              url.searchParams.get("timeframe"),
-              url.searchParams.get("symbol"),
-              apiKey,
+        void api
+          .handle(
+            req.method ?? "GET",
+            url.pathname,
+            url.searchParams,
+            clientIdFromHeaders(req.headers),
+          )
+          .then((response) => {
+            res.statusCode = response.status;
+            for (const [name, value] of Object.entries(response.headers)) {
+              res.setHeader(name, value);
+            }
+            res.end(req.method === "HEAD" ? undefined : JSON.stringify(response.body));
+          })
+          .catch(() => {
+            res.statusCode = 500;
+            res.setHeader("Content-Type", "application/json; charset=utf-8");
+            res.end(
+              JSON.stringify({
+                error: { code: "internal_error", message: "Unexpected API failure." },
+              }),
             );
-            break;
-          case "/cot":
-            request = handleCotRequest(url.searchParams.get("symbol"));
-            break;
-          default:
-            request = Promise.resolve({
-              status: 404,
-              body: { error: { code: "not_found", message: "Unknown API route." } },
-              cacheable: false,
-            });
-        }
-
-        void request.then((result) => {
-          res.statusCode = result.status;
-          res.setHeader("Content-Type", "application/json; charset=utf-8");
-          res.setHeader("Cache-Control", "no-store");
-          res.end(JSON.stringify(result.body));
-        });
+          });
       });
     },
   };
