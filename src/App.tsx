@@ -124,12 +124,13 @@ export default function App() {
 
   const quote = snapshot.quotes.find((item) => item.symbol === symbol);
   const report = data.report;
+  const tickerSymbols = useMemo(() => [symbol, ...watchlist.filter((item) => item !== symbol)], [symbol, watchlist]);
 
   return (
     <div className="min-h-screen bg-bg-primary">
       <Header
         instrument={instrument}
-        report={report}
+        symbols={tickerSymbols}
         onSelectSymbol={selectSymbol}
         sidebarOpen={sidebarOpen}
         onToggleSidebar={() => setSidebarOpen((open) => !open)}
@@ -140,12 +141,12 @@ export default function App() {
           type="button"
           aria-label="Close navigation"
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 top-[112px] z-30 bg-black/50 lg:hidden"
+          className="fixed inset-0 top-[120px] z-30 bg-black/50 lg:hidden"
         />
       )}
 
       <aside
-        className={`fixed top-[112px] left-0 bottom-0 w-64 bg-bg-secondary/95 backdrop-blur-xl border-r border-border-subtle z-40 overflow-y-auto transform transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed top-[120px] left-0 bottom-0 w-64 bg-bg-secondary/95 backdrop-blur-xl border-r border-border-subtle z-40 overflow-y-auto transform transition-transform duration-300 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -224,7 +225,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="lg:ml-64 pt-[112px]">
+      <main className="lg:ml-64 pt-[120px]">
         <div className="max-w-5xl mx-auto p-4 lg:p-6 space-y-6">
           <ErrorBoundary name="Executive summary">
             <Overview data={data} instrument={instrument} />
