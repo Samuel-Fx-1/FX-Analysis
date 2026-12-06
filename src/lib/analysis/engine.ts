@@ -310,7 +310,7 @@ function buildScenarios(score: number, plan: TradePlan | null): Scenario[] {
 
   // Round first, then give the remainder to the range case so the three
   // probabilities always add up to exactly 100.
-  let continuationProbability = Math.round(aligned);
+  const continuationProbability = Math.round(aligned);
   let counterProbability = Math.round(counter);
   if (continuationProbability + counterProbability > 95) {
     counterProbability = Math.max(10, 95 - continuationProbability);
