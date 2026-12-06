@@ -4,22 +4,23 @@ import { demoCandles } from '../../data/demo/candles';
 import { analyzeCandles } from '../indicators/analyze';
 import { requireInstrument } from '../market/instruments';
 import { getTimeframe } from '../market/timeframes';
-import { buildReport, type AnalysisReport } from './engine';
+import { buildReport, buildScenarios, type AnalysisReport, type TradePlan } from './engine';
 
 const instrument = requireInstrument('EUR/USD');
 
-function demoReport(): AnalysisReport {
-  const h4 = demoCandles(getTimeframe('4h')!, instrument);
-  const d1 = demoCandles(getTimeframe('1d')!, instrument);
-  const w1 = demoCandles(getTimeframe('1w')!, instrument);
+function reportFor(symbol: string): AnalysisReport {
+  const target = requireInstrument(symbol);
+  const h4 = demoCandles(getTimeframe('4h')!, target);
+  const d1 = demoCandles(getTimeframe('1d')!, target);
+  const w1 = demoCandles(getTimeframe('1w')!, target);
   const analysis = analyzeCandles(h4, '4h');
   const daily = analyzeCandles(d1, '1d');
   const weekly = analyzeCandles(w1, '1w');
 
-  if (!analysis) throw new Error('demo 4h series should be analysable');
+  if (!analysis) throw new Error(`demo 4h series for ${symbol} should be analysable`);
 
   return buildReport({
-    instrument,
+    instrument: target,
     candles: h4,
     analysis,
     daily,
@@ -28,6 +29,10 @@ function demoReport(): AnalysisReport {
     mode: 'sample',
     generatedAt: '2025-06-25T16:00:00Z',
   });
+}
+
+function demoReport(): AnalysisReport {
+  return reportFor(instrument.symbol);
 }
 
 function trendingCandles(direction: 1 | -1): Candle[] {
@@ -132,4 +137,77 @@ describe('buildReport', () => {
     expect(bearish.score).toBeLessThan(20);
     expect(bearish.plan?.direction).toBe('short');
   });
+});
+
+describe('buildScenarios', () => {
+  const plan: TradePlan = {
+    direction: 'long',
+    entryLow: 1.0795,
+    entryHigh: 1.0805,
+    entryMid: 1.08,
+    stop: 1.075,
+    target1: 1.0875,
+    target2: 1.0925,
+    stopPips: 50,
+    target1Pips: 75,
+    target2Pips: 125,
+    riskReward1: 1.5,
+    riskReward2: 2.5,
+  };
+
+  it('totals exactly 100 for every possible score', () => {
+    for (let score = -100; score <= 100; score += 1) {
+      const scenarios = buildScenarios(score, plan);
+      const total = scenarios.reduce((sum, scenario) => sum + scenario.probability, 0);
+      expect(total).toBe(100);
+      for (const scenario of scenarios) {
+        expect(scenario.probability).toBeGreaterThanOrEqual(0);
+        expect(scenario.probability).toBeLessThanOrEqual(100);
+      }
+    }
+  });
+
+  it('totals exactly 100 for a short plan as well', () => {
+    for (const score of [-100, -55, -20, 0, 20, 55, 100]) {
+      const scenarios = buildScenarios(score, { ...plan, direction: 'short' });
+      expect(scenarios.reduce((sum, scenario) => sum + scenario.probability, 0)).toBe(100);
+    }
+  });
+
+  it('returns a single 100% range case when there is no plan', () => {
+    expect(buildScenarios(42, null)).toEqual([
+      expect.objectContaining({ id: 'range', probability: 100 }),
+    ]);
+  });
+
+  it('leans towards the trade direction when the score is strongly aligned', () => {
+    const continuation = (direction: 'long' | 'short') =>
+      buildScenarios(90, { ...plan, direction }).find((scenario) => scenario.id === 'continuation')?.probability;
+
+    expect(continuation('long')).toBeGreaterThan(50);
+    expect(continuation('short')).toBeGreaterThan(50);
+  });
+});
+
+describe('plan geometry per instrument', () => {
+  for (const symbol of ['EUR/USD', 'USD/JPY', 'XAU/USD']) {
+    it(`quotes ${symbol} pip distances from the same prices it prints`, () => {
+      const report = reportFor(symbol);
+      const plan = report.plan;
+      expect(plan).not.toBeNull();
+      if (!plan) return;
+
+      expect(report.pipSize).toBe(requireInstrument(symbol).pipSize);
+
+      const pip = report.pipSize;
+      expect(plan.stopPips).toBeCloseTo(Math.abs(plan.entryMid - plan.stop) / pip, 0);
+      expect(plan.target1Pips).toBeCloseTo(Math.abs(plan.target1 - plan.entryMid) / pip, 0);
+      expect(plan.target2Pips).toBeCloseTo(Math.abs(plan.target2 - plan.entryMid) / pip, 0);
+
+      const risk = Math.abs(plan.entryMid - plan.stop);
+      expect(risk).toBeGreaterThan(0);
+      expect(Math.abs(plan.target1 - plan.entryMid) / risk).toBeCloseTo(1.5, 1);
+      expect(Math.abs(plan.target2 - plan.entryMid) / risk).toBeCloseTo(2.5, 1);
+    });
+  }
 });

@@ -18,9 +18,11 @@ export function Setup({ data, instrument }: { data: SymbolAnalysis; instrument: 
   const [riskPercent, setRiskPercent] = useState(1);
   const [stopPips, setStopPips] = useState(20);
 
+  const planStopPips = plan?.stopPips ?? null;
+
   useEffect(() => {
-    if (plan) setStopPips(plan.stopPips);
-  }, [plan?.stopPips]);
+    if (planStopPips !== null) setStopPips(planStopPips);
+  }, [planStopPips]);
 
   const price = report?.close ?? null;
   const pipValue = price === null ? null : pipValuePerLot(instrument, price, snapshot.quotes);

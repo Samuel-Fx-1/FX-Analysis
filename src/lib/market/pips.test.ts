@@ -55,6 +55,16 @@ describe('pipValuePerLot', () => {
     expect(pipValuePerLot(requireInstrument('XAU/USD'), 2350, quotes)).toBe(10);
   });
 
+  it('converts a EUR-quoted index through the EUR/USD quote', () => {
+    // GER40 is one point per contract, quoted in EUR: 1 point × 1 × 1.08 USD.
+    expect(pipValuePerLot(requireInstrument('GER40'), 18_000, quotes)).toBeCloseTo(1.08, 8);
+  });
+
+  it('values a JPY cross through the same inverse conversion', () => {
+    // EUR/JPY: 0.01 × 100 000 JPY, converted with USD/JPY at 156.5.
+    expect(pipValuePerLot(requireInstrument('EUR/JPY'), 170, quotes)).toBeCloseTo(1000 / 156.5, 6);
+  });
+
   it('returns null without a usable price or conversion', () => {
     expect(pipValuePerLot(requireInstrument('EUR/USD'), 0, quotes)).toBeNull();
     expect(pipValuePerLot(requireInstrument('EUR/AUD'), 1.65, quotes)).toBeNull();

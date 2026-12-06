@@ -2,6 +2,7 @@ import { Scale } from 'lucide-react';
 import type { SymbolAnalysis } from '../../hooks/useSymbolAnalysis';
 import type { Instrument } from '../../types/market';
 import { formatPrice } from '../../lib/market/format';
+import { SCENARIO_WEIGHTS as W } from '../../lib/analysis/engine';
 import { Badge, BulletPoint, SectionCard, SubSection } from '../ui';
 import { SectionSkeleton } from '../Skeleton';
 
@@ -56,11 +57,12 @@ export function Scenarios({ data, instrument }: { data: SymbolAnalysis; instrume
 
           <SubSection title="How the probabilities are produced">
             <BulletPoint>
-              The continuation case starts at 45% and moves 0.25 points per rule-score point, clamped to 30–75%.
+              The continuation case starts at {W.continuationBase}% and moves {W.continuationPerPoint} points per rule-score
+              point, clamped to {W.continuationMin}–{W.continuationMax}%.
             </BulletPoint>
             <BulletPoint>
-              The counter-trend case starts at 20% and grows 0.1 points per absolute score point, clamped to 10–35%; the
-              range case is the remainder.
+              The counter-trend case starts at {W.counterBase}% and grows {W.counterPerPoint} points per absolute score
+              point, clamped to {W.counterMin}–{W.counterMax}%; the range case is the remainder.
             </BulletPoint>
             <BulletPoint variant="warning">
               These are rule-derived weights, not statistical probabilities. They are not a forecast of returns.

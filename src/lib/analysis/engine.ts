@@ -296,9 +296,35 @@ function buildPlan(
   };
 }
 
-function buildScenarios(score: number, plan: TradePlan | null): Scenario[] {
-  const aligned = clamp(45 + score * 0.25, 30, 75);
-  const counter = clamp(20 + Math.abs(score) * 0.1, 10, 35);
+/**
+ * Weights behind the scenario mix. Exported so the UI can describe the rule
+ * from these numbers instead of restating them by hand, which would drift.
+ */
+export const SCENARIO_WEIGHTS = {
+  continuationBase: 45,
+  continuationPerPoint: 0.25,
+  continuationMin: 30,
+  continuationMax: 75,
+  counterBase: 20,
+  counterPerPoint: 0.1,
+  counterMin: 10,
+  counterMax: 35,
+  /** The two directional cases never take more than this, leaving a range share. */
+  directionalCeiling: 95,
+} as const;
+
+export function buildScenarios(score: number, plan: TradePlan | null): Scenario[] {
+  const weights = SCENARIO_WEIGHTS;
+  const aligned = clamp(
+    weights.continuationBase + score * weights.continuationPerPoint,
+    weights.continuationMin,
+    weights.continuationMax,
+  );
+  const counter = clamp(
+    weights.counterBase + Math.abs(score) * weights.counterPerPoint,
+    weights.counterMin,
+    weights.counterMax,
+  );
 
   if (!plan) {
     return [
@@ -310,10 +336,13 @@ function buildScenarios(score: number, plan: TradePlan | null): Scenario[] {
 
   // Round first, then give the remainder to the range case so the three
   // probabilities always add up to exactly 100.
-  let continuationProbability = Math.round(aligned);
+  const continuationProbability = Math.round(aligned);
   let counterProbability = Math.round(counter);
-  if (continuationProbability + counterProbability > 95) {
-    counterProbability = Math.max(10, 95 - continuationProbability);
+  if (continuationProbability + counterProbability > weights.directionalCeiling) {
+    counterProbability = Math.max(
+      weights.counterMin,
+      weights.directionalCeiling - continuationProbability,
+    );
   }
   const rangeProbability = 100 - continuationProbability - counterProbability;
 

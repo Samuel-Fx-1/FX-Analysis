@@ -66,10 +66,13 @@ Only server-side names exist; nothing is prefixed with `VITE_`. Never commit `.e
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Preview the production build |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint (TypeScript, React hooks, accessibility) |
+| `npm run lint:fix` | ESLint with autofix |
 | `npm test` | Vitest run (unit tests) |
 | `npm run test:watch` | Vitest watch mode |
+| `npm run verify` | typecheck + lint + test + build, the pre-commit gate |
 
-There is no ESLint configuration in this repository, so no lint script exists. `npm test` includes the TradingView symbol, interval, country-filter and config mappings.
+ESLint runs on the flat config in `eslint.config.js` and includes the React hooks rules and `eslint-plugin-jsx-a11y`, so accessibility problems fail the same gate as type errors. `npm test` includes the TradingView symbol, interval, country-filter and config mappings.
 
 ## How the numbers are produced
 
@@ -80,7 +83,7 @@ There is no ESLint configuration in this repository, so no lint script exists. `
 
 ## Tests
 
-`npm test` covers pip value and USD conversion (FX, JPY, gold), position sizing and rounding, risk/reward and pips between, the rule score bounds and bias thresholds, plan invariants, scenario probabilities summing to 100, indicator maths, journal statistics/expectancy and timezone-aware session states. 38 assertions across 5 files.
+`npm test` covers pip value and USD conversion (FX, JPY, gold, EUR-quoted indices), position sizing and rounding, risk/reward and pips between, the rule score bounds and bias thresholds, plan invariants, scenario probabilities summing to 100 across the whole score range, pip distances agreeing with the printed plan prices for FX, JPY and gold, indicator maths, journal statistics/expectancy and timezone-aware session states. `npm run verify` chains typecheck, lint, tests and build.
 
 ## Data sources
 
