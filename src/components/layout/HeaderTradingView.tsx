@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { requireInstrument } from '../../lib/market/instruments';
+import { DEFAULT_QUOTE_SYMBOLS, findInstrument } from '../../lib/market/instruments';
 import {
   miniChartConfig,
   tickerTapeConfig,
@@ -15,10 +15,11 @@ interface TickerTapeProps {
 
 /** Official TradingView Ticker Tape, replacing the third-party ticker strip. */
 export const TickerTape = function TickerTape({ symbols }: TickerTapeProps) {
-  const config = useMemo(
-    () => tickerTapeConfig(symbols.map((symbol) => tradingViewSymbol(requireInstrument(symbol)))),
-    [symbols],
-  );
+  const config = useMemo(() => {
+    const known = symbols.filter((symbol) => findInstrument(symbol));
+    const safeSymbols = known.length > 0 ? known : DEFAULT_QUOTE_SYMBOLS;
+    return tickerTapeConfig(safeSymbols.map((symbol) => tradingViewSymbol(findInstrument(symbol)!)));
+  }, [symbols]);
 
   return <TradingViewWidget widgetType="ticker-tape" config={config} label="Market ticker" height={36} />;
 };

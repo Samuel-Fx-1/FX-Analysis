@@ -30,7 +30,7 @@ import { Volatility } from './components/sections/Volatility';
 import { useMarketData } from './hooks/useMarketData';
 import { useSymbolAnalysis } from './hooks/useSymbolAnalysis';
 import { formatPrice } from './lib/market/format';
-import { DEFAULT_QUOTE_SYMBOLS, DEFAULT_SYMBOL, requireInstrument } from './lib/market/instruments';
+import { DEFAULT_QUOTE_SYMBOLS, DEFAULT_SYMBOL, findInstrument, requireInstrument } from './lib/market/instruments';
 import { setQuoteSymbols } from './lib/market/store';
 
 const NAV_ITEMS = [
@@ -55,7 +55,9 @@ function loadWatchlist(): string[] {
     if (!raw) return DEFAULT_QUOTE_SYMBOLS;
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return DEFAULT_QUOTE_SYMBOLS;
-    const symbols = parsed.filter((item): item is string => typeof item === 'string' && item.length > 0);
+    const symbols = parsed.filter(
+      (item): item is string => typeof item === 'string' && item.length > 0 && Boolean(findInstrument(item)),
+    );
     return symbols.length > 0 ? symbols.slice(0, MAX_WATCHLIST) : DEFAULT_QUOTE_SYMBOLS;
   } catch {
     return DEFAULT_QUOTE_SYMBOLS;
