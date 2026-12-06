@@ -1,4 +1,5 @@
 import { BarChart3, Menu, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { Instrument } from '../../types/market';
 import { HeaderClock } from './HeaderClock';
 import { HeaderMiniChart, TickerTape } from './HeaderTradingView';
@@ -26,15 +27,15 @@ export function Header({ instrument, symbols, onSelectSymbol, sidebarOpen, onTog
           >
             {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
-          <div className="flex items-center gap-2 min-w-0">
+          <Link to="/" className="flex items-center gap-2 min-w-0 rounded-lg focus-visible:outline-2 focus-visible:outline-gold" aria-label="ProFX Analysis home">
             <div className="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-gold to-amber-600 flex items-center justify-center">
               <BarChart3 size={16} className="text-black" />
             </div>
             <div className="hidden sm:block min-w-0">
-              <h1 className="text-sm font-bold text-text-primary leading-tight truncate">ProFX Analysis</h1>
+              <div className="text-sm font-bold text-text-primary leading-tight truncate">ProFX Analysis</div>
               <p className="text-[10px] text-text-muted leading-tight truncate">Rule-based technical research</p>
             </div>
-          </div>
+          </Link>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
