@@ -1,8 +1,13 @@
+import { useMemo, useState } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { ANALYSIS_TIMEFRAMES, type SymbolAnalysis } from '../../hooks/useSymbolAnalysis';
 import type { Instrument } from '../../types/market';
+import type { Timeframe } from '../../types/candle';
 import { formatPrice } from '../../lib/market/format';
 import { timeframeLabel } from '../../lib/market/timeframes';
+import { advancedChartConfig, tradingViewInterval, tradingViewSymbol } from '../../lib/market/tradingview';
+import { TimeframeSwitcher } from '../charts/TimeframeSwitcher';
+import { TradingViewWidget } from '../tradingview/TradingViewWidget';
 import { Badge, BulletPoint, SectionCard, SubSection } from '../ui';
 import { SectionSkeleton } from '../Skeleton';
 
@@ -18,6 +23,12 @@ export function MultiTimeframe({ data, instrument }: { data: SymbolAnalysis; ins
   const bullish = rows.filter((row) => row.analysis?.trend === 'bullish').length;
   const alignment = rows.length === 0 ? 0 : (bullish / rows.length) * 100;
 
+  const [chartTimeframe, setChartTimeframe] = useState<Timeframe>('4h');
+  const chartConfig = useMemo(
+    () => advancedChartConfig(tradingViewSymbol(instrument), tradingViewInterval(chartTimeframe)),
+    [instrument, chartTimeframe],
+  );
+
   return (
     <SectionCard
       id="mtf"
@@ -31,6 +42,34 @@ export function MultiTimeframe({ data, instrument }: { data: SymbolAnalysis; ins
         <SectionSkeleton label="multi-timeframe analysis" />
       ) : (
         <>
+          <div className="flex flex-wrap items-center gap-2 text-[10px] text-text-muted">
+            <Badge variant={data.isLive ? 'bull' : 'gold'}>{data.isLive ? 'LIVE CANDLES' : 'SAMPLE ANALYSIS'}</Badge>
+            <span>
+              {data.isLive
+                ? 'Indicators below are computed from the live candle series.'
+                : 'Indicators below are sample analysis computed from the demo candle series.'}
+            </span>
+          </div>
+
+          <div className="rounded-xl border border-border-subtle bg-bg-card/40 p-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2">
+              <div>
+                <h4 className="text-xs font-bold text-text-primary">TradingView Advanced Chart</h4>
+                <p className="text-[10px] text-text-muted">
+                  {instrument.label} · {timeframeLabel(chartTimeframe)} · official TradingView widget, updates in place
+                </p>
+              </div>
+              <TimeframeSwitcher value={chartTimeframe} onChange={setChartTimeframe} />
+            </div>
+            <TradingViewWidget
+              widgetType="advanced-chart"
+              config={chartConfig}
+              label={`${instrument.label} advanced chart`}
+              height={380}
+              className="rounded-lg"
+            />
+          </div>
+
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>

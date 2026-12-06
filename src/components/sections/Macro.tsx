@@ -1,20 +1,30 @@
+import { useMemo } from 'react';
 import { Globe } from 'lucide-react';
 import { useCot } from '../../hooks/useCot';
 import type { Instrument } from '../../types/market';
+import {
+  economicCalendarConfig,
+  forexTableConfig,
+  tradingViewCountries,
+} from '../../lib/market/tradingview';
+import { TradingViewWidget } from '../tradingview/TradingViewWidget';
 import { Badge, BulletPoint, Divider, InfoGrid, SectionCard, SubSection } from '../ui';
 import { SkeletonLine } from '../Skeleton';
 import { SessionClock } from '../layout/SessionClock';
-import { CalendarPanel } from '../panels/CalendarPanel';
 
 export function Macro({ instrument }: { instrument: Instrument }) {
   const { report, status, error } = useCot(instrument.symbol);
+  const countries = tradingViewCountries(instrument);
+
+  const calendarConfig = useMemo(() => economicCalendarConfig(instrument), [instrument]);
+  const forexConfig = useMemo(() => forexTableConfig(instrument), [instrument]);
 
   return (
     <SectionCard
       id="macro"
       number="07"
       title="Macro, COT & Sessions"
-      subtitle="CFTC positioning, real session clock and the economic calendar"
+      subtitle="CFTC positioning, session clock, TradingView economic calendar and forex heat map"
       icon={<Globe size={18} />}
       accent="purple"
     >
@@ -64,7 +74,39 @@ export function Macro({ instrument }: { instrument: Instrument }) {
       <Divider />
 
       <SubSection title="Economic calendar">
-        <CalendarPanel />
+        <div className="flex flex-wrap items-center gap-2 text-[10px] text-text-muted">
+          <Badge variant="gold">TradingView</Badge>
+          <span>
+            Filtered to {countries.map((country) => country.toUpperCase()).join(', ')} — the currencies of{' '}
+            {instrument.label}.
+          </span>
+        </div>
+        <TradingViewWidget
+          widgetType="economic-calendar"
+          config={calendarConfig}
+          label={`${instrument.label} economic calendar`}
+          height={520}
+          className="rounded-lg border border-border-subtle bg-bg-card/40"
+        />
+        <p className="text-[10px] text-text-muted">
+          Impact and event details come from the official TradingView Economic Calendar widget, not from local sample
+          data.
+        </p>
+      </SubSection>
+
+      <Divider />
+
+      <SubSection title="Forex heat map / cross rates">
+        <TradingViewWidget
+          widgetType="forex-table"
+          config={forexConfig}
+          label={`${instrument.label} forex heat map`}
+          height={360}
+          className="rounded-lg border border-border-subtle bg-bg-card/40"
+        />
+        <p className="text-[10px] text-text-muted">
+          Daily-change heat map for the currencies behind {instrument.label}. Hover a cell for the live cross rate.
+        </p>
       </SubSection>
     </SectionCard>
   );

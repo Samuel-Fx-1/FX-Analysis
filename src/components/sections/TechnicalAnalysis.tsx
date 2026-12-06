@@ -5,9 +5,11 @@ import type { Instrument } from '../../types/market';
 import type { Timeframe } from '../../types/candle';
 import { formatAsOf, formatPrice } from '../../lib/market/format';
 import { DEFAULT_TIMEFRAME, timeframeLabel } from '../../lib/market/timeframes';
+import { technicalAnalysisConfig, tradingViewSymbol } from '../../lib/market/tradingview';
 import { MACDChart, RSIGauge } from '../charts/Indicators';
 import { PriceChart } from '../charts/PriceChart';
 import { TimeframeSwitcher } from '../charts/TimeframeSwitcher';
+import { TradingViewWidget } from '../tradingview/TradingViewWidget';
 import { Badge, BulletPoint, Divider, InfoGrid, SectionCard, SubSection } from '../ui';
 import { SectionSkeleton } from '../Skeleton';
 
@@ -32,6 +34,8 @@ export function TechnicalAnalysis({ data, instrument }: TechnicalAnalysisProps) 
 
   const price = (value: number | null) => (value === null ? '—' : formatPrice(value, instrument.precision));
 
+  const tvConfig = useMemo(() => technicalAnalysisConfig(tradingViewSymbol(instrument)), [instrument]);
+
   return (
     <SectionCard
       id="technical"
@@ -44,10 +48,33 @@ export function TechnicalAnalysis({ data, instrument }: TechnicalAnalysisProps) 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <TimeframeSwitcher value={timeframe} onChange={setTimeframe} />
         <div className="flex items-center gap-2 text-[10px] text-text-muted">
-          <Badge variant={state.isLive ? 'bull' : 'gold'}>{state.isLive ? 'LIVE' : 'DEMO DATA'}</Badge>
+          <Badge variant={state.isLive ? 'bull' : 'gold'}>{state.isLive ? 'LIVE' : 'SAMPLE ANALYSIS'}</Badge>
           <span>{formatAsOf(state.series.meta.asOf)}</span>
         </div>
       </div>
+
+      <div className="rounded-xl border border-border-subtle bg-bg-card/40 p-2">
+        <div className="px-1 pb-2">
+          <h4 className="text-xs font-bold text-text-primary">TradingView Technical Rating</h4>
+          <p className="text-[10px] text-text-muted">
+            Buy/sell rating for {instrument.label} from TradingView&apos;s own oscillators and moving averages.
+          </p>
+        </div>
+        <TradingViewWidget
+          widgetType="technical-analysis"
+          config={tvConfig}
+          label={`${instrument.label} technical rating`}
+          height={360}
+          className="rounded-lg"
+        />
+      </div>
+
+      <Divider />
+
+      <p className="text-[10px] text-text-muted">
+        The indicators below are {state.isLive ? 'computed from the live candle series' : 'sample analysis computed from the demo candle series'} —
+        independent of the TradingView rating above.
+      </p>
 
       {!analysis ? (
         <SectionSkeleton label="technical analysis" />

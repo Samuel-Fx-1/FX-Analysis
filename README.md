@@ -11,7 +11,8 @@ Every number is either computed from the candles shown on the page or explicitly
 - **Transparent rule engine** (`src/lib/analysis/engine.ts`): seven weighted rules totalling 100 points (4H trend 20, daily trend 20, EMA stack 15, RSI 15, MACD 10, Stochastic 5, swing structure 15). Every contribution lists its points, maximum and a plain-language reason; the bias is bullish at ≥ +20, bearish at ≤ −20.
 - **Trade plan** from ATR(14) and the nearest swing: entry zone, protective stop, 1.5R/2.5R targets, stop and target distances in pips/points, plus three scenarios whose probabilities always sum to 100.
 - **Calculators**: pip value per lot with USD conversion, risk-based position size rounded down to 0.01 lots, R multiples.
-- **Economic calendar** with impact filter and the visitor's own timezone; **session clock** with live open/closed state and kill zones (handles daylight saving via `Intl`).
+- **Official TradingView widgets** (Web Components, no scraping and no unofficial libraries): Ticker Tape and Mini Chart in the header, Advanced Chart with a timeframe switcher, Technical Analysis rating, an Economic Calendar filtered to the selected pair's currencies, and a Forex heat map / cross-rates table. Widgets lazy-load when they scroll into view, update in place when the symbol changes, and show a friendly fallback if TradingView is blocked.
+- **Economic calendar** filtered to the selected pair's currencies through the official TradingView widget; **session clock** with live open/closed state and kill zones (handles daylight saving via `Intl`).
 - **CFTC COT** positioning for instruments with a matching report (EUR, GBP, JPY, CHF, CAD, AUD, NZD, gold, S&P 500).
 - **Journal** (`localStorage`) with R multiples, win rate, total/average/best/worst R and expectancy.
 - **Price alerts** evaluated against the latest price, and **PDF export** built with jsPDF from computed values only.
@@ -36,7 +37,7 @@ Without keys the app runs in **Demo Mode**: a visible "sample data" banner appea
 | Variable | Used by | Required |
 | --- | --- | --- |
 | `TWELVE_DATA_API_KEY` | `/api/quotes`, `/api/candles` | No — falls back to demo candles |
-| `TRADING_ECONOMICS_API_KEY` | `/api/calendar` | No — falls back to a sample schedule |
+
 
 Only server-side names exist; nothing is prefixed with `VITE_`. Never commit `.env`.
 
@@ -68,7 +69,7 @@ There is no ESLint configuration in this repository, so no lint script exists.
 
 - **Prices and candles**: [Twelve Data](https://twelvedata.com) via `/api/quotes` and `/api/candles`. The app never exceeds 8 quote symbols per cycle and refreshes every 60 seconds; candles are cached server-side.
 - **COT**: [CFTC Public Reporting](https://publicreporting.cftc.gov) legacy futures-only dataset `6dca-aqww`, no key required, filtered on the exact contract market name.
-- **Calendar**: [Trading Economics](https://tradingeconomics.com/api/) when a key is configured, otherwise the labelled sample schedule.
+- **Calendar and forex heat map**: official [TradingView widgets](https://www.tradingview.com/widget-docs/) Web Components. No TradingView data is scraped and no unofficial library is used; the widgets carry TradingView's own attribution.
 
 Each section shows the series timestamp it used; live rows are marked **LIVE**, sample rows **SAMPLE**/**DEMO DATA**.
 
@@ -79,7 +80,7 @@ Each section shows the series timestamp it used; live rows are marked **LIVE**, 
 3. Add environment variables in **Project → Settings → Environment Variables** (Production and Preview):
    - `TWELVE_DATA_API_KEY`
    - `TRADING_ECONOMICS_API_KEY` (optional)
-4. Deploy. Vercel serves `dist/` and builds each file in `api/` as a serverless function (`/api/quotes`, `/api/candles`, `/api/cot`, `/api/calendar`).
+4. Deploy. Vercel serves `dist/` and builds each file in `api/` as a serverless function (`/api/quotes`, `/api/candles`, `/api/cot`). The TradingView widgets load directly from `widgets.tradingview-widget.com` in the browser and need no key.
 5. Verify a live deployment by checking `/api/quotes?symbols=EUR/USD` returns `mode: "live"`; without a key it must return a `not_configured` response and the UI must show the demo banner.
 
 `vercel.json` is not required: Vite's `dist` output plus the `api/` directory match Vercel's zero-config detection. If you deploy under a subpath, set `base` in `vite.config.ts`; the API calls use relative `/api/...` URLs.
@@ -99,7 +100,8 @@ src/lib/                 journal, alerts, PDF export
 src/server/              handlers shared by Vite middleware and Vercel
 src/components/sections/ the ten dashboard sections
 src/components/panels/   score breakdown, calendar, alerts, journal
-src/components/layout/   header, ticker, status bar, symbol selector, watchlist, session clock
+src/components/layout/   header, clock, TradingView ticker/mini chart, symbol selector, watchlist, session clock
+src/components/tradingview/  reusable official Web Component loader with lazy loading and fallback
 ```
 
 ## Known limitations

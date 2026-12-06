@@ -5,7 +5,6 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import type { ViteDevServer } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
-import { handleCalendarRequest } from "./src/server/calendar";
 import { handleCandlesRequest } from "./src/server/candles";
 import { handleCotRequest } from "./src/server/cot";
 import { handleQuotesRequest } from "./src/server/quotes";
@@ -40,9 +39,6 @@ function marketDataApi(env: Record<string, string>) {
             break;
           case "/cot":
             request = handleCotRequest(url.searchParams.get("symbol"));
-            break;
-          case "/calendar":
-            request = handleCalendarRequest(env.TRADING_ECONOMICS_API_KEY);
             break;
           default:
             request = Promise.resolve({
