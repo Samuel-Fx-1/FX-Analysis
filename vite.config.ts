@@ -4,7 +4,6 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import type { ViteDevServer } from "vite";
-import { viteSingleFile } from "vite-plugin-singlefile";
 import { handleCandlesRequest } from "./src/server/candles";
 import { handleCotRequest } from "./src/server/cot";
 import { handleQuotesRequest } from "./src/server/quotes";
@@ -64,7 +63,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
   return {
-    plugins: [react(), tailwindcss(), viteSingleFile(), marketDataApi(env)],
+    // No vite-plugin-singlefile: it forces inlineDynamicImports, which makes
+    // lazy routes impossible and ships jsPDF/lightweight-charts on first paint.
+    plugins: [react(), tailwindcss(), marketDataApi(env)],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "src"),

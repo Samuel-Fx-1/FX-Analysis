@@ -1,6 +1,6 @@
+import { useState } from 'react';
 import { Download, Star } from 'lucide-react';
 import type { SymbolAnalysis } from '../../hooks/useSymbolAnalysis';
-import { exportAnalysisPdf } from '../../lib/pdf';
 import { formatPrice } from '../../lib/market/format';
 import type { Instrument } from '../../types/market';
 import { Badge, BulletPoint, Divider, SectionCard, SubSection } from '../ui';
@@ -10,6 +10,34 @@ import { SectionSkeleton } from '../Skeleton';
 export function Verdict({ data, instrument }: { data: SymbolAnalysis; instrument: Instrument }) {
   const report = data.report;
   const analysis = data.primary;
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  /**
+   * jsPDF (~620 kB with html2canvas/dompurify) is fetched on demand so it never
+   * delays first paint. A failed chunk load must not leave the button spinning.
+   */
+  async function handleExport() {
+    if (!report || !analysis || exporting) return;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const { exportAnalysisPdf } = await import('../../lib/pdf');
+      exportAnalysisPdf({
+        report,
+        instrument,
+        analysis,
+        sourceLabel:
+          report.mode === 'live'
+            ? `Twelve Data (${data.states['4h'].series.meta.asOf})`
+            : `Sample data (${data.states['4h'].series.meta.asOf})`,
+      });
+    } catch {
+      setExportError('The PDF module could not be loaded. Check your connection and try again.');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <SectionCard
@@ -54,24 +82,21 @@ export function Verdict({ data, instrument }: { data: SymbolAnalysis; instrument
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() =>
-                exportAnalysisPdf({
-                  report,
-                  instrument,
-                  analysis,
-                  sourceLabel:
-                    report.mode === 'live'
-                      ? `Twelve Data (${data.states['4h'].series.meta.asOf})`
-                      : `Sample data (${data.states['4h'].series.meta.asOf})`,
-                })
-              }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold/15 text-gold text-xs font-semibold hover:bg-gold/25"
+              onClick={() => void handleExport()}
+              disabled={exporting}
+              aria-busy={exporting}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold/15 text-gold text-xs font-semibold hover:bg-gold/25 disabled:cursor-wait disabled:opacity-60"
             >
-              <Download size={13} /> Export analysis PDF
+              <Download size={13} /> {exporting ? 'Preparing PDF…' : 'Export analysis PDF'}
             </button>
             <span className="text-[10px] text-text-muted">
               The PDF contains only the computed values, rules and reasons shown on this page.
             </span>
+            {exportError && (
+              <p role="alert" className="basis-full text-[11px] text-bear">
+                {exportError}
+              </p>
+            )}
           </div>
 
           <Divider />

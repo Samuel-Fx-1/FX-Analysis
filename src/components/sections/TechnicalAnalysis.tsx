@@ -7,7 +7,7 @@ import { formatAsOf, formatPrice } from '../../lib/market/format';
 import { DEFAULT_TIMEFRAME, timeframeLabel } from '../../lib/market/timeframes';
 import { technicalAnalysisConfig, tradingViewSymbol } from '../../lib/market/tradingview';
 import { MACDChart, RSIGauge } from '../charts/Indicators';
-import { PriceChart } from '../charts/PriceChart';
+import { DeferredPriceChart } from '../charts/DeferredPriceChart';
 import { TimeframeSwitcher } from '../charts/TimeframeSwitcher';
 import { TradingViewWidget } from '../tradingview/TradingViewWidget';
 import { Badge, BulletPoint, Divider, InfoGrid, SectionCard, SubSection } from '../ui';
@@ -80,8 +80,9 @@ export function TechnicalAnalysis({ data, instrument }: TechnicalAnalysisProps) 
         <SectionSkeleton label="technical analysis" />
       ) : (
         <>
-          <PriceChart
+          <DeferredPriceChart
             candles={state.series.candles}
+            symbol={instrument.symbol}
             ema21={analysis.series.ema21}
             ema50={analysis.series.ema50}
             bollinger={bollinger}
