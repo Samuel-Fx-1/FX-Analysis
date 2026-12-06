@@ -217,7 +217,8 @@ function AnalysisView({ instrument, section }: { instrument: Instrument; section
   }, [instrument.symbol, rememberPair]);
 
   useEffect(() => {
-    document.title = `${instrument.symbol} ${section} · ProFX Analysis`;
+    const label = TABS.find((tab) => tab.id === section)?.label ?? 'Summary';
+    document.title = `${instrument.symbol} · ${label} · ProFX Analysis`;
   }, [instrument.symbol, section]);
 
   return (

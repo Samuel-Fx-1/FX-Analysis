@@ -1,42 +1,21 @@
-import { useEffect, useState } from 'react';
-import { Target } from 'lucide-react';
-import { useMarketData } from '../../hooks/useMarketData';
+import { Link } from 'react-router-dom';
+import { Calculator, Target } from 'lucide-react';
 import type { SymbolAnalysis } from '../../hooks/useSymbolAnalysis';
-import { pipValuePerLot, positionSize } from '../../lib/market/pips';
 import { formatPrice } from '../../lib/market/format';
 import type { Instrument } from '../../types/market';
 import { Badge, BulletPoint, Divider, InfoGrid, SectionCard, SubSection } from '../ui';
-import { AlertsPanel } from '../panels/AlertsPanel';
 import { SectionSkeleton } from '../Skeleton';
 
 export function Setup({ data, instrument }: { data: SymbolAnalysis; instrument: Instrument }) {
   const report = data.report;
   const plan = report?.plan ?? null;
-  const { snapshot } = useMarketData();
-
-  const [balance, setBalance] = useState(10000);
-  const [riskPercent, setRiskPercent] = useState(1);
-  const [stopPips, setStopPips] = useState(20);
-
-  const planStopPips = plan?.stopPips ?? null;
-
-  useEffect(() => {
-    if (planStopPips !== null) setStopPips(planStopPips);
-  }, [planStopPips]);
-
-  const price = report?.close ?? null;
-  const pipValue = price === null ? null : pipValuePerLot(instrument, price, snapshot.quotes);
-  const sizing =
-    pipValue === null
-      ? null
-      : positionSize({ balance, riskPercent, stopPips, pipValue, lotStep: 0.01 });
 
   return (
     <SectionCard
       id="setup"
       number="09"
       title="Trade Setup & Risk"
-      subtitle="ATR/swing levels, position size and price alerts"
+      subtitle="ATR/swing levels and invalidation for the current rule plan"
       icon={<Target size={18} />}
       accent="bull"
     >
@@ -66,77 +45,30 @@ export function Setup({ data, instrument }: { data: SymbolAnalysis; instrument: 
 
           <Divider />
 
-          <SubSection title="Position size & pip calculator">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <label className="text-[10px] text-text-muted">
-                Account balance (USD)
-                <input
-                  type="number"
-                  min={0}
-                  step={100}
-                  value={balance}
-                  onChange={(event) => setBalance(Number(event.target.value))}
-                  className="block mt-1 w-full bg-bg-card border border-border-subtle rounded px-2 py-1.5 text-xs text-text-primary price-font"
-                />
-              </label>
-              <label className="text-[10px] text-text-muted">
-                Risk (%)
-                <input
-                  type="number"
-                  min={0}
-                  step={0.1}
-                  value={riskPercent}
-                  onChange={(event) => setRiskPercent(Number(event.target.value))}
-                  className="block mt-1 w-full bg-bg-card border border-border-subtle rounded px-2 py-1.5 text-xs text-text-primary price-font"
-                />
-              </label>
-              <label className="text-[10px] text-text-muted">
-                Stop ({instrument.pipLabel}s)
-                <input
-                  type="number"
-                  min={0}
-                  step={0.1}
-                  value={stopPips}
-                  onChange={(event) => setStopPips(Number(event.target.value))}
-                  className="block mt-1 w-full bg-bg-card border border-border-subtle rounded px-2 py-1.5 text-xs text-text-primary price-font"
-                />
-              </label>
-            </div>
-
-            {sizing ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {[
-                  { label: 'Risk amount', value: `$${sizing.riskAmount.toFixed(2)}` },
-                  { label: 'Lots', value: sizing.lots.toFixed(2) },
-                  { label: 'Units', value: sizing.units.toLocaleString() },
-                  { label: 'Per pip', value: `$${sizing.perPip.toFixed(2)}` },
-                ].map((item) => (
-                  <div key={item.label} className="bg-bg-elevated/40 rounded-lg p-2.5 border border-border-subtle">
-                    <div className="text-[10px] uppercase tracking-wider text-text-muted">{item.label}</div>
-                    <div className="price-font text-sm font-semibold text-text-primary">{item.value}</div>
-                  </div>
-                ))}
+          <SubSection title="Plan the risk">
+            <div className="flex flex-col gap-2 rounded-lg border border-gold/20 bg-gold/5 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-2">
+                <Calculator size={15} className="mt-0.5 shrink-0 text-gold" />
+                <p className="text-[11px] leading-relaxed text-text-secondary">
+                  Position size, pip value and price alerts now live on their own pages, so this setup stays focused on
+                  the trade levels.
+                </p>
               </div>
-            ) : (
-              <BulletPoint variant="warning">
-                Pip value needs a USD conversion rate for {instrument.quote || 'this instrument'}, which is not in the
-                current quote set.
-              </BulletPoint>
-            )}
-
+              <Link
+                to="/tools/position-size"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-gold/15 px-3 py-1.5 text-[11px] font-semibold text-gold hover:bg-gold/25"
+              >
+                Size this trade
+              </Link>
+            </div>
             <BulletPoint>
-              Pip value: {instrument.pipSize} {instrument.pipLabel} × {instrument.contractSize.toLocaleString()} units
-              {pipValue === null ? '' : ` = $${pipValue.toFixed(2)} per lot`} (quote currency converted at the latest
-              available rate). Lot size is rounded down to 0.01.
+              Stop distance: {plan.stopPips} {instrument.pipLabel}s. The calculator can use this value directly.
             </BulletPoint>
             <BulletPoint variant="warning">
-              Contract sizes are configured (100,000 FX units, 100 oz gold, 1 index point); confirm them with your broker.
+              Contract sizes in the calculator are configured assumptions (100,000 FX units, 100 oz gold, 1 index point);
+              confirm them with your broker.
             </BulletPoint>
           </SubSection>
-
-          <Divider />
-
-          <AlertsPanel instrument={instrument} price={price} />
         </>
       )}
     </SectionCard>

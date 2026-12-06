@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Download, Star } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Download, NotebookPen, Star } from 'lucide-react';
 import type { SymbolAnalysis } from '../../hooks/useSymbolAnalysis';
 import { formatPrice } from '../../lib/market/format';
 import type { Instrument } from '../../types/market';
 import { Badge, BulletPoint, Divider, SectionCard, SubSection } from '../ui';
-import { JournalPanel } from '../panels/JournalPanel';
 import { SectionSkeleton } from '../Skeleton';
 
 export function Verdict({ data, instrument }: { data: SymbolAnalysis; instrument: Instrument }) {
@@ -43,8 +43,8 @@ export function Verdict({ data, instrument }: { data: SymbolAnalysis; instrument
     <SectionCard
       id="verdict"
       number="10"
-      title="Verdict & Journal"
-      subtitle="Rule summary, PDF export and your trade record"
+      title="Verdict & Export"
+      subtitle="Rule summary, audit trail and a portable PDF"
       icon={<Star size={18} />}
       accent="gold"
     >
@@ -101,7 +101,20 @@ export function Verdict({ data, instrument }: { data: SymbolAnalysis; instrument
 
           <Divider />
 
-          <JournalPanel instrument={instrument} price={report.close} />
+          <div className="flex flex-col gap-2 rounded-lg border border-border-subtle bg-bg-elevated/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2">
+              <NotebookPen size={15} className="mt-0.5 shrink-0 text-gold" />
+              <p className="text-[11px] leading-relaxed text-text-secondary">
+                Log this idea in the journal to track the R multiple later. Entries stay in this browser.
+              </p>
+            </div>
+            <Link
+              to="/journal"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-gold/15 px-3 py-1.5 text-[11px] font-semibold text-gold hover:bg-gold/25"
+            >
+              Open journal
+            </Link>
+          </div>
 
           <Divider />
 
@@ -115,7 +128,7 @@ export function Verdict({ data, instrument }: { data: SymbolAnalysis; instrument
           </div>
 
           <BulletPoint>
-            Alerts, watchlist and journal are stored locally in your browser; nothing is sent to a server.
+            Alerts, watchlist and journal are stored locally in your browser and are never included in the PDF.
           </BulletPoint>
         </>
       )}

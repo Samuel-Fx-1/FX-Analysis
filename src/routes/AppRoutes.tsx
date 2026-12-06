@@ -7,6 +7,12 @@ const HomePage = lazy(() => import('../pages/HomePage'));
 const AnalysisPage = lazy(() => import('../pages/AnalysisPage'));
 const MarketsPage = lazy(() => import('../pages/MarketsPage'));
 const CalendarPage = lazy(() => import('../pages/CalendarPage'));
+const ToolsPage = lazy(() => import('../pages/tools/ToolsPage'));
+const PositionSizePage = lazy(() => import('../pages/tools/PositionSizePage'));
+const PipCalculatorPage = lazy(() => import('../pages/tools/PipCalculatorPage'));
+const PropFirmPage = lazy(() => import('../pages/tools/PropFirmPage'));
+const JournalPage = lazy(() => import('../pages/JournalPage'));
+const AlertsPage = lazy(() => import('../pages/AlertsPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 function Lazy({ children }: { children: ReactNode }) {
@@ -22,6 +28,12 @@ export function AppRoutes() {
         <Route path="analysis/:pair/:section" element={<Lazy><AnalysisPage /></Lazy>} />
         <Route path="markets" element={<Lazy><MarketsPage /></Lazy>} />
         <Route path="calendar" element={<Lazy><CalendarPage /></Lazy>} />
+        <Route path="tools" element={<Lazy><ToolsPage /></Lazy>} />
+        <Route path="tools/position-size" element={<Lazy><PositionSizePage /></Lazy>} />
+        <Route path="tools/pip-calculator" element={<Lazy><PipCalculatorPage /></Lazy>} />
+        <Route path="tools/prop-firm" element={<Lazy><PropFirmPage /></Lazy>} />
+        <Route path="journal" element={<Lazy><JournalPage /></Lazy>} />
+        <Route path="alerts" element={<Lazy><AlertsPage /></Lazy>} />
         <Route path="*" element={<Lazy><NotFoundPage /></Lazy>} />
       </Route>
     </Routes>

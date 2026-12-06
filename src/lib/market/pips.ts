@@ -41,6 +41,8 @@ export interface PositionSizeInput {
   pipValue: number;
   lotStep?: number;
   minLots?: number;
+  /** Units per lot; defaults to 100,000 for FX. Gold and indices pass their contract size. */
+  contractSize?: number;
 }
 
 export interface PositionSizeResult {
@@ -55,6 +57,7 @@ export function positionSize(input: PositionSizeInput): PositionSizeResult | nul
   const { balance, riskPercent, stopPips, pipValue } = input;
   const lotStep = input.lotStep ?? 0.01;
   const minLots = input.minLots ?? 0;
+  const contractSize = input.contractSize ?? 100_000;
 
   if (!(balance > 0) || !(riskPercent > 0) || !(stopPips > 0) || !(pipValue > 0)) return null;
 
@@ -65,7 +68,7 @@ export function positionSize(input: PositionSizeInput): PositionSizeResult | nul
   return {
     riskAmount,
     lots: Number(lots.toFixed(2)),
-    units: Number((lots * 100_000).toFixed(0)),
+    units: Number((lots * contractSize).toFixed(0)),
     perPip: Number((lots * pipValue).toFixed(2)),
   };
 }
