@@ -2,7 +2,7 @@ import { Layers } from 'lucide-react';
 import type { SymbolAnalysis } from '../../hooks/useSymbolAnalysis';
 import type { Instrument } from '../../types/market';
 import { formatAsOf, formatPrice } from '../../lib/market/format';
-import { PriceChart } from '../charts/PriceChart';
+import { DeferredPriceChart } from '../charts/DeferredPriceChart';
 import { Badge, BulletPoint, Divider, InfoGrid, SectionCard, SubSection } from '../ui';
 import { SectionSkeleton } from '../Skeleton';
 
@@ -67,8 +67,9 @@ export function Structure({ data, instrument }: StructureProps) {
           />
 
           <div className="bg-bg-elevated/30 rounded-lg p-3 border border-border-subtle">
-            <PriceChart
+            <DeferredPriceChart
               candles={candles}
+              symbol={instrument.symbol}
               levels={levels}
               height={260}
               precision={instrument.precision}

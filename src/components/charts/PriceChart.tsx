@@ -22,6 +22,8 @@ export interface ChartLevel {
 
 export interface PriceChartProps {
   candles: Candle[];
+  /** Shown in the chart label and the accessible description. */
+  symbol?: string;
   height?: number;
   precision?: number;
   ema21?: IndicatorPoint[];
@@ -45,6 +47,7 @@ const DOWN_COLOR = '#ef4444';
 
 export function PriceChart({
   candles,
+  symbol = 'Price',
   height = 300,
   precision = 5,
   ema21,
@@ -211,10 +214,10 @@ export function PriceChart({
         style={{ height }}
         className="w-full rounded-lg overflow-hidden"
         role="img"
-        aria-label={`EUR/USD candlestick chart with ${candles.length} candles`}
+        aria-label={`${symbol} candlestick chart with ${candles.length} candles`}
       />
       <div className="absolute top-2 left-3 flex flex-wrap items-center gap-3 text-[9px] font-mono pointer-events-none">
-        <span className="text-text-muted">EUR/USD</span>
+        <span className="text-text-muted">{symbol}</span>
         {ema21 && ema21.length > 0 && (
           <span className="text-info">— EMA 21</span>
         )}
