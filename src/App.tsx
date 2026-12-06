@@ -260,12 +260,17 @@ export default function App() {
             <Verdict data={data} instrument={instrument} />
           </ErrorBoundary>
 
-          <footer className="text-center text-[10px] text-text-muted py-6 space-y-1">
+          <footer className="text-center text-[10px] text-text-secondary py-6 space-y-1">
             <p>ProFX Analysis · rule-based technical research for education only, not financial advice.</p>
             <p>
               Prices: Twelve Data when a key is configured, otherwise clearly labelled sample data. Every figure links to
               the computed candle series it came from.
             </p>
+            <nav aria-label="Legal and site information" className="flex flex-wrap justify-center gap-4 pt-1">
+              <a href="/privacy" className="hover:text-gold">Privacy</a>
+              <a href="/terms" className="hover:text-gold">Terms</a>
+              <a href="/disclaimer" className="hover:text-gold">Risk disclaimer</a>
+            </nav>
           </footer>
         </div>
       </main>
