@@ -6,10 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "clsx": "2.1.1",
+    "jspdf": "^4.2.1",
+    "lightweight-charts": "^5.3.0",
     "lucide-react": "^1.14.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -24,6 +29,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.3.2",
-    "vite-plugin-singlefile": "2.3.0"
+    "vite-plugin-singlefile": "2.3.0",
+    "vitest": "^5.1.2"
   }
 }

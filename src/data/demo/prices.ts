@@ -1,0 +1,46 @@
+/** Fixed sample prices shared by demo quotes and demo candles. */
+export const DEMO_TARGET_PRICE: Record<string, number> = {
+  'EUR/USD': 1.1382,
+  'GBP/USD': 1.2645,
+  'USD/JPY': 156.42,
+  'USD/CHF': 0.8925,
+  'USD/CAD': 1.3685,
+  'AUD/USD': 0.6542,
+  'NZD/USD': 0.5978,
+  'EUR/GBP': 0.8502,
+  'EUR/JPY': 178.05,
+  'GBP/JPY': 197.42,
+  'AUD/JPY': 102.35,
+  'EUR/CHF': 0.9612,
+  'EUR/AUD': 1.7398,
+  'GBP/CHF': 1.1285,
+  'XAU/USD': 2348.5,
+  SPX500: 5432.1,
+  NAS100: 19875.4,
+  US30: 39850.2,
+  GER40: 18420.6,
+};
+
+export const DEMO_CHANGE_PERCENT: Record<string, number> = {
+  'EUR/USD': 0.18,
+  'GBP/USD': 0.22,
+  'USD/JPY': -0.31,
+  'USD/CHF': 0.12,
+  'USD/CAD': 0.09,
+  'AUD/USD': 0.15,
+  'NZD/USD': 0.11,
+  'EUR/GBP': -0.05,
+  'EUR/JPY': -0.12,
+  'GBP/JPY': 0.04,
+  'AUD/JPY': -0.18,
+  'EUR/CHF': 0.07,
+  'EUR/AUD': 0.03,
+  'GBP/CHF': 0.1,
+  'XAU/USD': 0.45,
+  SPX500: 0.35,
+  NAS100: 0.62,
+  US30: 0.21,
+  GER40: -0.14,
+};
+
+export const DEMO_AS_OF = '2025-06-25T16:00:00Z';
