@@ -125,6 +125,37 @@ body {
   background-clip: text;
 }
 
+/* TradingView Web Components: shared dark/gold design tokens.
+   Never hide the TradingView attribution rendered inside the widget. */
+.tv-widget {
+  color-scheme: dark;
+  --tv-widget-accent-color: #f59e0b;
+  --tv-widget-background-color: transparent;
+  --tv-widget-text-color: #f1f5f9;
+  --tv-widget-font-family: 'Inter', system-ui, sans-serif;
+  --tv-widget-price-text-color: #f1f5f9;
+  --tv-widget-positive-color: #10b981;
+  --tv-widget-negative-color: #ef4444;
+  --tv-widget-scales-font-color: #64748b;
+  --tv-widget-popup-background-color: #111827;
+  --tv-widget-tooltip-background-color: #1e293b;
+  --tv-widget-tooltip-text-color: #f1f5f9;
+  --tv-widget-market-status-open-color: #10b981;
+  --tv-widget-market-status-closed-color: #64748b;
+}
+
+.tv-widget > div,
+.tv-widget tv-advanced-chart,
+.tv-widget tv-mini-chart,
+.tv-widget tv-ticker-tape,
+.tv-widget tv-technical-analysis,
+.tv-widget tv-economic-calendar,
+.tv-widget tv-forex-table {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .price-font {
   font-family: 'JetBrains Mono', monospace;
   font-variant-numeric: tabular-nums;
