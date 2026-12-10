@@ -115,7 +115,8 @@ function createInitialState(): MarketState {
 
 let state: MarketState = createInitialState();
 let inFlight: Promise<void> | null = null;
-let timer: ReturnType<typeof setInterval> | null = null;
+let pollTimer: ReturnType<typeof setTimeout> | null = null;
+let backoffFactor = 1;
 const listeners = new Set<() => void>();
 
 function emit(next: MarketState): void {
@@ -170,22 +171,39 @@ export function setQuoteSymbols(symbols: string[]): void {
   void refresh();
 }
 
+function schedulePoll(): void {
+  if (listeners.size === 0) return;
+  if (pollTimer) return;
+  if (typeof document !== 'undefined' && document.hidden) return;
+  const delay = Math.min(REFRESH_MS * backoffFactor, 5 * 60_000);
+  pollTimer = setTimeout(() => {
+    pollTimer = null;
+    void refresh();
+  }, delay);
+}
+
 export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
 
-  if (!timer) {
+  if (!pollTimer && !inFlight) {
     void refresh();
-    timer = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      void refresh();
-    }, REFRESH_MS);
   }
+
+  // pause/resume on visibility
+  const onVisibility = () => {
+    if (document.hidden) {
+      if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+    } else {
+      schedulePoll();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibility);
 
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0 && timer) {
-      clearInterval(timer);
-      timer = null;
+    document.removeEventListener('visibilitychange', onVisibility);
+    if (listeners.size === 0) {
+      if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
     }
   };
 }
@@ -200,12 +218,14 @@ export function refresh(): Promise<void> {
       emit({ ...state, status: 'loading', error: null });
     }
 
-    try {
+        try {
       const snapshot = await fetchLiveSnapshot();
       writeCachedSnapshot(snapshot);
+      backoffFactor = 1;
       emit({ snapshot, status: 'ready', error: null, isLive: true });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to reach the market data service';
+      backoffFactor = Math.min(backoffFactor * 2, 32);
       if (state.isLive) {
         emit({ ...state, status: 'error', error: message });
       } else {
@@ -213,8 +233,8 @@ export function refresh(): Promise<void> {
       }
     }
   })();
-
   return inFlight.finally(() => {
     inFlight = null;
+    schedulePoll();
   });
 }

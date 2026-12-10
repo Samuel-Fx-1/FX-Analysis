@@ -10,8 +10,9 @@ const CACHE_MAX_AGE_MS = 30 * 60_000;
 interface Entry {
   state: CandleState;
   listeners: Set<() => void>;
-  timer: ReturnType<typeof setInterval> | null;
+  timer: ReturnType<typeof setTimeout> | null;
   inFlight: Promise<void> | null;
+  backoffFactor: number;
 }
 
 const entries = new Map<string, Entry>();
@@ -109,6 +110,7 @@ function createEntry(symbol: string, timeframe: Timeframe): Entry {
     listeners: new Set(),
     timer: null,
     inFlight: null,
+    backoffFactor: 1,
   };
 }
 
@@ -175,9 +177,11 @@ export function refreshCandles(symbol: string, timeframe: Timeframe): Promise<vo
     try {
       const series = await fetchSeries(symbol, timeframe);
       writeCache(series);
+      entry.backoffFactor = 1;
       emit(entry, { series, status: 'ready', error: null, isLive: true });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to reach the market data service';
+      entry.backoffFactor = Math.min(entry.backoffFactor * 2, 32);
       if (entry.state.isLive) {
         emit(entry, { ...entry.state, status: 'error', error: message });
       } else {
@@ -188,7 +192,19 @@ export function refreshCandles(symbol: string, timeframe: Timeframe): Promise<vo
 
   return entry.inFlight.finally(() => {
     entry.inFlight = null;
+    scheduleEntryPoll(entry, symbol, timeframe);
   });
+}
+
+function scheduleEntryPoll(entry: Entry, symbol: string, timeframe: Timeframe): void {
+  if (entry.listeners.size === 0) return;
+  if (entry.timer) return;
+  if (typeof document !== 'undefined' && document.hidden) return;
+  const delay = Math.min(REFRESH_MS * entry.backoffFactor, 5 * 60_000);
+  entry.timer = setTimeout(() => {
+    entry.timer = null;
+    void refreshCandles(symbol, timeframe);
+  }, delay);
 }
 
 export function subscribeCandles(
@@ -199,18 +215,24 @@ export function subscribeCandles(
   const entry = entryFor(symbol, timeframe);
   entry.listeners.add(listener);
 
-  if (!entry.timer) {
+  if (!entry.timer && !entry.inFlight) {
     void refreshCandles(symbol, timeframe);
-    entry.timer = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      void refreshCandles(symbol, timeframe);
-    }, REFRESH_MS);
   }
+
+  const onVisibility = () => {
+    if (document.hidden) {
+      if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+    } else {
+      scheduleEntryPoll(entry, symbol, timeframe);
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibility);
 
   return () => {
     entry.listeners.delete(listener);
+    document.removeEventListener('visibilitychange', onVisibility);
     if (entry.listeners.size === 0 && entry.timer) {
-      clearInterval(entry.timer);
+      clearTimeout(entry.timer);
       entry.timer = null;
     }
   };

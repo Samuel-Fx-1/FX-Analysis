@@ -62,7 +62,7 @@ export function Header({ instrument, symbols, onSelectSymbol, sidebarOpen, onTog
         </div>
       </div>
 
-      <div className="h-10 border-t border-border-subtle bg-bg-primary/80 overflow-hidden py-0.5">
+      <div className="hidden md:block h-10 border-t border-border-subtle bg-bg-primary/80 overflow-hidden py-0.5">
         <TickerTape symbols={symbols} />
       </div>
       <MarketStatusBar />

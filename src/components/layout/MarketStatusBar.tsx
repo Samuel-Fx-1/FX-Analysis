@@ -12,7 +12,7 @@ export function MarketStatusBar() {
   } else if (!isLive) {
     message = `Demo data · sample prices from ${formatAsOf(meta.asOf)}${error ? ` · ${error}` : ' · set TWELVE_DATA_API_KEY for live quotes'}`;
   } else if (status === 'error') {
-    message = `Live feed interrupted — showing ${formatAsOf(meta.asOf)} prices${error ? ` · ${error}` : ''}`;
+    message = `Delayed data — showing ${formatAsOf(meta.asOf)} prices${error ? ` · ${error}` : ''}`;
   } else {
     message = `Live · ${meta.providerLabel} · updated ${formatAsOf(meta.asOf)} · refreshes every 60s`;
   }
