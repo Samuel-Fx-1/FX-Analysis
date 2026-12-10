@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// Converts every PDF in public/books/ into page images under public/book-pages/.
+// Dependencies: pdfjs-dist and @napi-rs/canvas (devDependencies, installed by `npm ci`).
+// Run with: npm run books:build
+// Output: public/book-pages/<slug>/page-001.webp ... and manifest.json { title, pages, width, height }.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
