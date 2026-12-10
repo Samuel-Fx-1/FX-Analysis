@@ -1,4 +1,4 @@
-import type { Instrument } from '../../types/market';
+import type { Instrument } from '../../types/market.js';
 
 const CME = 'CHICAGO MERCANTILE EXCHANGE';
 

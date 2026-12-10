@@ -1,4 +1,4 @@
-import type { Candle, CandleSeries } from '../../types/candle';
+import type { Candle, CandleSeries } from '../../types/candle.js';
 
 export interface CorrelationMatrix {
   symbols: string[];

@@ -1,4 +1,4 @@
-import type { Timeframe } from './candle';
+import type { Timeframe } from './candle.js';
 
 /** A single plotted series point, aligned to a candle timestamp. */
 export interface IndicatorPoint {

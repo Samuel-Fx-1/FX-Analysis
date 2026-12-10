@@ -1,5 +1,5 @@
-import { DEMO_CANDLE_END, demoCandles } from '../../data/demo/candles';
-import type { Candle, CandleSeries, CandleState, Timeframe } from '../../types/candle';
+import { DEMO_CANDLE_END, demoCandles } from '../../data/demo/candles.js';
+import type { Candle, CandleSeries, CandleState, Timeframe } from '../../types/candle.js';
 import { findInstrument, requireInstrument } from './instruments';
 import { getTimeframe } from './timeframes';
 

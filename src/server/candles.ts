@@ -1,10 +1,10 @@
-import { createTtlCache } from '../lib/market/cache';
-import { findInstrument } from '../lib/market/instruments';
-import { getTimeframe } from '../lib/market/timeframes';
-import { fetchCandles } from '../lib/market/twelveDataCandles';
+import { createTtlCache } from '../lib/market/cache.js';
+import { findInstrument } from '../lib/market/instruments.js';
+import { getTimeframe } from '../lib/market/timeframes.js';
+import { fetchCandles } from '../lib/market/twelveDataCandles.js';
 import type { CandleSeries } from '../types/candle';
-import type { ApiResult } from './quotes';
-import { redactSecrets } from './redact';
+import type { ApiResult } from './quotes.js';
+import { redactSecrets } from './redact.js';
 
 /** One /time_series call costs 1 credit, so a 60s cache keeps usage minimal. */
 const CACHE_TTL_MS = 60_000;

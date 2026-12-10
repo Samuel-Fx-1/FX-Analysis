@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createApiRouter } from './api';
-import { handleCotRequest, parseWeeklyCotReport, weeklyFileFor } from './cot';
+import { createApiRouter } from './api.js';
+import { handleCotRequest, parseWeeklyCotReport, weeklyFileFor } from './cot.js';
 
 const WEEKLY_HTML = [
   '<html><body><pre>',

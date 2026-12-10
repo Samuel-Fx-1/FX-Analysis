@@ -1,6 +1,6 @@
-import type { Candle, CandleMeta } from '../../types/candle';
-import type { Instrument } from '../../types/market';
-import type { TimeframeSpec } from './timeframes';
+import type { Candle, CandleMeta } from '../../types/candle.js';
+import type { Instrument } from '../../types/market.js';
+import type { TimeframeSpec } from './timeframes.js';
 
 const TIME_SERIES_ENDPOINT = 'https://api.twelvedata.com/time_series';
 

@@ -1,7 +1,7 @@
-import { handleCandlesRequest } from './candles';
-import { handleCotRequest } from './cot';
-import { handleQuotesRequest } from './quotes';
-import { createRateLimiter } from './rateLimit';
+import { handleCandlesRequest } from './candles.js';
+import { handleCotRequest } from './cot.js';
+import { handleQuotesRequest } from './quotes.js';
+import { createRateLimiter } from './rateLimit.js';
 
 /** 60 requests per minute per client per route is generous for a dashboard. */
 export const DEFAULT_RATE_LIMIT_PER_MINUTE = 60;

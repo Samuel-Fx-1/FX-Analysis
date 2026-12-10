@@ -1,7 +1,7 @@
-import { createTtlCache } from '../lib/market/cache';
-import { findInstrument } from '../lib/market/instruments';
-import type { ApiResult } from './quotes';
-import { redactSecrets } from './redact';
+import { createTtlCache } from '../lib/market/cache.js';
+import { findInstrument } from '../lib/market/instruments.js';
+import type { ApiResult } from './quotes.js';
+import { redactSecrets } from './redact.js';
 
 const COT_SOCRATA_ENDPOINT = 'https://publicreporting.cftc.gov/resource/6dca-aqww.json';
 const CACHE_TTL_MS = 6 * 60 * 60_000;

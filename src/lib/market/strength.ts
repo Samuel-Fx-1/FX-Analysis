@@ -1,4 +1,4 @@
-import type { Quote } from '../../types/market';
+import type { Quote } from '../../types/market.js';
 import { findInstrument } from './instruments';
 
 export const STRENGTH_CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'] as const;

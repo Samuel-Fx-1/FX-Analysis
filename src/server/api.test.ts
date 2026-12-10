@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clientIdFromHeaders, createApiRouter } from './api';
+import { clientIdFromHeaders, createApiRouter } from './api.js';
 
 const CLIENT = '198.51.100.9';
 

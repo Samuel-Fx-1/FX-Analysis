@@ -1,5 +1,5 @@
-import { DEMO_AS_OF, demoQuotes } from '../../data/demo/quotes';
-import type { MarketSnapshot, MarketState, Quote } from '../../types/market';
+import { DEMO_AS_OF, demoQuotes } from '../../data/demo/quotes.js';
+import type { MarketSnapshot, MarketState, Quote } from '../../types/market.js';
 import { DEFAULT_QUOTE_SYMBOLS, findInstrument } from './instruments';
 
 const REFRESH_MS = 60_000;

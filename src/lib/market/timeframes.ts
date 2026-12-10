@@ -1,4 +1,4 @@
-import type { Timeframe } from '../../types/candle';
+import type { Timeframe } from '../../types/candle.js';
 
 export interface TimeframeSpec {
   id: Timeframe;

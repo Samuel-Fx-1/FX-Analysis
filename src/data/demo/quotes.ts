@@ -1,5 +1,5 @@
-import type { Instrument, Quote } from '../../types/market';
-import { DEMO_AS_OF, DEMO_CHANGE_PERCENT, DEMO_TARGET_PRICE } from './prices';
+import type { Instrument, Quote } from '../../types/market.js';
+import { DEMO_AS_OF, DEMO_CHANGE_PERCENT, DEMO_TARGET_PRICE } from './prices.js';
 
 export { DEMO_AS_OF };
 

@@ -1,5 +1,5 @@
-import type { Timeframe } from '../../types/candle';
-import type { Instrument } from '../../types/market';
+import type { Timeframe } from '../../types/candle.js';
+import type { Instrument } from '../../types/market.js';
 
 /**
  * Official TradingView Web Component attributes.

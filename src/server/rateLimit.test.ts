@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRateLimiter } from './rateLimit';
+import { createRateLimiter } from './rateLimit.js';
 
 describe('createRateLimiter', () => {
   it('allows a fixed number per window and reports the retry delay', () => {

@@ -1,4 +1,4 @@
-import type { Instrument, Quote } from '../../types/market';
+import type { Instrument, Quote } from '../../types/market.js';
 
 /** USD value of one unit of `currency`, using the quotes on screen. */
 export function usdRate(currency: string, quotes: Quote[]): number | null {

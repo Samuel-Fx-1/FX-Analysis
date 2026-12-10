@@ -1,4 +1,4 @@
-import type { DataMode, MarketStatus } from './market';
+import type { DataMode, MarketStatus } from './market.js';
 
 export type Timeframe = '15m' | '1h' | '4h' | '1d' | '1w';
 

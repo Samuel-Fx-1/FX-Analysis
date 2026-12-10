@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Quote } from '../../types/market';
+import type { Quote } from '../../types/market.js';
 import { requireInstrument } from './instruments';
 import { pipValuePerLot, pipsBetween, positionSize, riskReward, usdRate } from './pips';
 

@@ -1,8 +1,8 @@
-import { createTtlCache } from '../lib/market/cache';
-import { DEFAULT_QUOTE_SYMBOLS, findInstrument } from '../lib/market/instruments';
-import { createTwelveDataProvider } from '../lib/market/twelveData';
+import { createTtlCache } from '../lib/market/cache.js';
+import { DEFAULT_QUOTE_SYMBOLS, findInstrument } from '../lib/market/instruments.js';
+import { createTwelveDataProvider } from '../lib/market/twelveData.js';
 import type { Instrument, MarketSnapshot } from '../types/market';
-import { redactSecrets } from './redact';
+import { redactSecrets } from './redact.js';
 
 /**
  * Twelve Data bills 1 credit per symbol, so the request is capped at 8 symbols

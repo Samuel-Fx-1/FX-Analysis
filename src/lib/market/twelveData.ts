@@ -1,4 +1,4 @@
-import type { Instrument, MarketDataProvider, ProviderQuotes, Quote } from '../../types/market';
+import type { Instrument, MarketDataProvider, ProviderQuotes, Quote } from '../../types/market.js';
 
 const QUOTE_ENDPOINT = 'https://api.twelvedata.com/quote';
 

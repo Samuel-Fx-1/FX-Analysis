@@ -1,7 +1,7 @@
-import type { Candle } from '../../types/candle';
-import type { Instrument } from '../../types/market';
-import type { TimeframeSpec } from '../../lib/market/timeframes';
-import { DEMO_TARGET_PRICE } from './prices';
+import type { Candle } from '../../types/candle.js';
+import type { Instrument } from '../../types/market.js';
+import type { TimeframeSpec } from '../../lib/market/timeframes.js';
+import { DEMO_TARGET_PRICE } from './prices.js';
 
 /** Same fixed timestamp as the demo quotes, so every sample figure agrees. */
 export const DEMO_CANDLE_END = Date.UTC(2025, 5, 25, 16, 0, 0) / 1000;
