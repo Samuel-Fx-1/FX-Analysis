@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, ExternalLink } from 'lucide-react';
 import { Badge } from '../components/ui';
 import { pairSlug } from '../lib/market/pairs';
 import { useWorkspace } from '../routes/workspace';
@@ -123,6 +123,35 @@ const TERMS: Term[] = [
 
 const FILTERS: Array<'All' | Category> = ['All', 'Structure', 'Indicator', 'Risk'];
 
+interface ReadingItem {
+  title: string;
+  description: string;
+  href: string;
+}
+
+const READING_LIST: ReadingItem[] = [
+  {
+    title: 'Beginner\'s guide to trading',
+    description: 'Jeff & Nath. Introductory guide to trading concepts and market basics.',
+    href: '/books/beginners-guide.txt',
+  },
+  {
+    title: 'Technical analysis: technical indicators',
+    description: 'Chapter 2.3. Trending, oscillating and volatility indicators explained.',
+    href: '/books/technical-indicators.txt',
+  },
+  {
+    title: 'Candlestick patterns',
+    description: 'Single, two- and three-candle formations and how to read them.',
+    href: '/books/candlesticks.txt',
+  },
+  {
+    title: 'Candle stick (study notes)',
+    description: 'Additional candlestick study notes.',
+    href: '/books/candle-stick.txt',
+  },
+];
+
 export default function LearnPage() {
   const { lastPair } = useWorkspace();
   const [filter, setFilter] = useState<'All' | Category>('All');
@@ -187,6 +216,33 @@ export default function LearnPage() {
           </article>
         ))}
       </div>
+
+      <section className="rounded-2xl border border-border-subtle bg-bg-card/40 p-5">
+        <h2 className="flex items-center gap-2 text-sm font-bold text-text-primary">
+          <BookOpen size={15} className="text-gold" /> Reading list
+        </h2>
+        <p className="mt-2 max-w-3xl text-[11px] leading-relaxed text-text-secondary">
+          Study notes extracted from trading references. They are educational material, not advice, and not a strategy.
+        </p>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          {READING_LIST.map((item) => (
+            <li key={item.href} className="rounded-lg border border-border-subtle bg-bg-elevated/40 p-3">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-xs font-semibold text-text-primary">{item.title}</h3>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-gold hover:underline"
+                >
+                  Open <ExternalLink size={10} />
+                </a>
+              </div>
+              <p className="mt-1 text-[10px] leading-relaxed text-text-secondary">{item.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="rounded-2xl border border-border-subtle bg-bg-card/40 p-5">
         <h2 className="flex items-center gap-2 text-sm font-bold text-text-primary">
