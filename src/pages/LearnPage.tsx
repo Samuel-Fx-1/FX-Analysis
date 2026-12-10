@@ -133,72 +133,72 @@ const READING_LIST: ReadingItem[] = [
   {
     title: 'Beginner\'s guide to trading',
     description: 'Jeff & Nath. Introductory guide to trading concepts and market basics.',
-    href: '/books/beginners-guide.txt',
+    href: '/books/beginners-guide',
   },
   {
     title: 'Technical analysis: technical indicators',
     description: 'Chapter 2.3. Trending, oscillating and volatility indicators explained.',
-    href: '/books/technical-indicators.txt',
+    href: '/books/technical-indicators',
   },
   {
     title: 'Candlestick patterns',
     description: 'Single, two- and three-candle formations and how to read them.',
-    href: '/books/candlesticks.txt',
+    href: '/books/candlesticks',
   },
   {
     title: 'Candle stick (study notes)',
     description: 'Additional candlestick study notes.',
-    href: '/books/candle-stick.txt',
+    href: '/books/candle-stick',
   },
   {
     title: 'Chart patterns',
     description: 'Free chart patterns book: common formations and how to read them.',
-    href: '/books/chart-patterns.txt',
+    href: '/books/chart-patterns',
   },
   {
     title: 'FirePips remote trading system',
     description: 'FirePips remote trading system study notes.',
-    href: '/books/firepips-remote-trading-system.txt',
+    href: '/books/firepips-remote-trading-system',
   },
   {
     title: 'Forex in Urdu',
     description: 'Forex study material in Urdu.',
-    href: '/books/forex-in-urdu.txt',
+    href: '/books/forex-in-urdu',
   },
   {
     title: 'HFA course outline',
     description: 'Course outline for the HFA trading program.',
-    href: '/books/hfa-course-outline.txt',
+    href: '/books/hfa-course-outline',
   },
   {
     title: 'Identifying chart patterns',
     description: 'Guide to recognising common chart patterns.',
-    href: '/books/identifying-chart-patterns.txt',
+    href: '/books/identifying-chart-patterns',
   },
   {
     title: 'Reminiscences of a stock operator',
     description: 'Jesse Livermore. Classic trading narrative.',
-    href: '/books/jesse-livermore.txt',
+    href: '/books/jesse-livermore',
   },
   {
     title: 'Trading planner',
     description: 'Trading planner study notes.',
-    href: '/books/trading-planner.txt',
+    href: '/books/trading-planner',
   },
   {
     title: 'Trend LTF HTM',
     description: 'Trend and lower-timeframe study notes.',
-    href: '/books/trend-ltf-htm.txt',
+    href: '/books/trend-ltf-htm',
   },
   {
     title: 'Trendline breakout trading',
     description: 'Trendline breakout trading study notes.',
-    href: '/books/trendline-breakout-trading.txt',
+    href: '/books/trendline-breakout-trading',
   },
   {
     title: 'Trendline trading strategy secret revealed',
     description: 'Trendline trading strategy study notes.',
-    href: '/books/trendline-trading-strategy-secret-revealed.txt',
+    href: '/books/trendline-trading-strategy-secret-revealed',
   },
 ];
 
@@ -279,14 +279,12 @@ export default function LearnPage() {
             <li key={item.href} className="rounded-lg border border-border-subtle bg-bg-elevated/40 p-3">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-xs font-semibold text-text-primary">{item.title}</h3>
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to={item.href}
                   className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-gold hover:underline"
                 >
                   Open <ExternalLink size={10} />
-                </a>
+                </Link>
               </div>
               <p className="mt-1 text-[10px] leading-relaxed text-text-secondary">{item.description}</p>
             </li>
