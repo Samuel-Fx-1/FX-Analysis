@@ -164,7 +164,7 @@ The same build is used for both. Preview deployments read the same environment v
 
 ## Lighthouse
 
-`npm run lighthouse` runs the production build, starts `vite preview` on port 4173, measures the page with headless Chrome and writes `.lighthouse/report.json` (git-ignored). Current local run on the production build:
+`npm run lighthouse` runs the production build, starts `vite preview` on port 4173, measures the page with headless Chrome and writes `.lighthouse/report.json` (git-ignored). Current local run on the production build, mobile emulation with simulated throttling and no provider key:
 
 | Category | Score |
 | --- | --- |
@@ -173,7 +173,22 @@ The same build is used for both. Preview deployments read the same environment v
 | Best practices | 96 |
 | SEO | 100 |
 
-The run uses mobile emulation with simulated throttling and no provider key. Best practices is 96 because `vite preview` has no serverless functions, so the browser logs 404s for `/api/*` before the UI falls back to demo data; a deployed build with a working key does not make those requests fail. Performance is dominated by the long single-page dashboard and the official TradingView embeds (LCP ≈ 4.8 s, TBT ≈ 440 ms); CLS is 0.001. Re-run against the deployed URL with a key for the launch number.
+| Metric | Value |
+| --- | --- |
+| First contentful paint | 0.8 s |
+| Largest contentful paint | 2.5 s |
+| Total blocking time | 1.19 s |
+| Speed index | 2.9 s |
+| Cumulative layout shift | 0.00 |
+
+What the launch pass changed:
+
+- The Google Fonts stylesheet is preloaded and applied without blocking the first paint (it used to block ~1.4 s).
+- The TradingView scripts are injected after the `load` event and an idle window instead of during first paint, which moved LCP from 5.0 s to 2.5 s.
+- The four home-page score cards now mount one per idle window instead of computing four indicator sets in a single task, which cut total blocking time by more than half.
+- `--color-text-muted` was lifted to `#8b9db5` (7:1 on the card background) because the old value failed WCAG AA at 10px, which took accessibility from 96 to 100.
+
+What still limits performance: the official TradingView chunks are the largest single scripting cost under 4× CPU throttling, and a client-rendered dashboard has no server paint. Reaching 90 on throttled mobile would mean shipping fewer embeds or pre-rendering the shell. Best practices stays at 96 because `vite preview` has no serverless functions, so the browser logs 404s for `/api/*` before the UI falls back to demo data; production serves those routes. Re-run against the deployed URL with a key for the launch number.
 
 Lighthouse is a local gate, not part of `npm run verify` (it needs Chrome). Treat a regression of more than a few points as a blocker for launch changes.
 

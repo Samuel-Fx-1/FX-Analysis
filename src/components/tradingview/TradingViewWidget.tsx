@@ -71,6 +71,34 @@ function loadWidgetScript(src: string): Promise<void> {
   return load;
 }
 
+/**
+ * Third-party widget scripts are heavy and compete with our own first paint
+ * for the main thread, so they are injected after the page load event and an
+ * idle window. The 9s fallback keeps a busy tab from waiting forever.
+ */
+function whenIdle(): Promise<void> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    window.setTimeout(finish, 9_000);
+
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(() => finish(), { timeout: 2_500 });
+      } else {
+        window.setTimeout(finish, 600);
+      }
+    };
+
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+  });
+}
+
 function attributeName(key: string): string {
   return key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
@@ -159,7 +187,8 @@ function TradingViewWidgetComponent({
       if (element.getBoundingClientRect().height < 8) setStatus('failed');
     }, 15_000);
 
-    loadWidgetScript(definition.script)
+    whenIdle()
+      .then(() => loadWidgetScript(definition.script))
       .then(() => customElements.whenDefined(definition.tag))
       .then(() => {
         if (!cancelled) setStatus('ready');

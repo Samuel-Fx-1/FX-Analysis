@@ -20,7 +20,8 @@
   --color-cyan: #06b6d4;
   --color-text-primary: #f1f5f9;
   --color-text-secondary: #94a3b8;
-  --color-text-muted: #64748b;
+  /* 7:1 on the card background; the old #64748b failed WCAG AA at 10px. */
+  --color-text-muted: #8b9db5;
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }

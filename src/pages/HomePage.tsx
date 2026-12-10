@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -30,6 +30,52 @@ const QUICK_LINKS = [
   { to: '/track-record', label: 'Track record', text: 'What the journal does and does not prove.', icon: Target },
   { to: '/alerts', label: 'Alerts', text: 'Local price alerts evaluated against the latest quote.', icon: Bell },
 ];
+
+/**
+ * Each score card builds its own indicators. Mounting four of them in the same
+ * commit produced one long main-thread task, so they are released one at a
+ * time in idle windows; the grid keeps its shape with skeleton slots.
+ */
+function useStagedCount(total: number): number {
+  const [mounted, setMounted] = useState(0);
+
+  useEffect(() => {
+    if (total === 0) return;
+    let cancelled = false;
+    let index = 0;
+
+    const step = () => {
+      if (cancelled) return;
+      index += 1;
+      setMounted(index);
+      if (index < total) schedule();
+    };
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(step, { timeout: 600 });
+      } else {
+        window.setTimeout(step, 80);
+      }
+    };
+
+    schedule();
+    return () => {
+      cancelled = true;
+    };
+  }, [total]);
+
+  return mounted;
+}
+
+function ScoreCardSlot() {
+  return (
+    <div className="rounded-xl border border-border-subtle bg-bg-card/40 p-4" aria-hidden="true">
+      <div className="h-4 w-24 rounded bg-bg-elevated/60" />
+      <div className="mt-4 h-5 w-20 rounded bg-bg-elevated/50" />
+      <div className="mt-3 h-3 w-2/3 rounded bg-bg-elevated/40" />
+    </div>
+  );
+}
 
 function ScoreCard({ symbol }: { symbol: string }) {
   const instrument = requireInstrument(symbol);
@@ -94,6 +140,7 @@ export default function HomePage() {
   const { lastPair, watchlist } = useWorkspace();
   const analysisHref = `/analysis/${pairSlug(lastPair)}`;
   const scoreSymbols = watchlist.slice(0, 4);
+  const mountedScores = useStagedCount(scoreSymbols.length);
 
   useEffect(() => {
     document.title = 'ProFX Analysis | Rule-based Forex & Gold Research';
@@ -140,7 +187,9 @@ export default function HomePage() {
           <span className="text-[10px] text-text-muted">Not backtested · not probabilities</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          {scoreSymbols.map((symbol) => <ScoreCard key={symbol} symbol={symbol} />)}
+          {scoreSymbols.map((symbol, index) =>
+            index < mountedScores ? <ScoreCard key={symbol} symbol={symbol} /> : <ScoreCardSlot key={symbol} />,
+          )}
         </div>
       </section>
 
