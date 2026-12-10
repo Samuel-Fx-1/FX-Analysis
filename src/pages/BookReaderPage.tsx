@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Download, Maximize2, Minus, Plus, RotateCcw } from 'lucide-react';
 
 interface Manifest {
@@ -15,8 +15,8 @@ const ZOOM_STEP = 0.1;
 
 export default function BookReaderPage() {
   const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
   const [manifest, setManifest] = useState<Manifest | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
   const [resumePage, setResumePage] = useState<number | null>(null);
@@ -33,7 +33,6 @@ export default function BookReaderPage() {
   useEffect(() => {
     if (!slug) return;
     setManifest(null);
-    setError(null);
     fetch(`/book-pages/${slug}/manifest.json`)
       .then((r) => {
         if (!r.ok) throw new Error('not found');
@@ -54,8 +53,8 @@ export default function BookReaderPage() {
           // ignore
         }
       })
-      .catch(() => setError('This book is not available. Its PDF may be missing.'));
-  }, [slug, storageKey]);
+      .catch(() => navigate('/books', { replace: true }));
+  }, [slug, storageKey, navigate]);
 
   // scroll spy
   useEffect(() => {
@@ -187,17 +186,6 @@ export default function BookReaderPage() {
     } else {
       document.exitFullscreen?.();
     }
-  }
-
-  if (error) {
-    return (
-      <div className="space-y-4">
-        <Link to="/books" className="inline-flex items-center gap-1 text-[11px] font-semibold text-gold hover:underline">
-          <ArrowLeft size={12} /> Back to library
-        </Link>
-        <p className="text-sm text-text-secondary">{error}</p>
-      </div>
-    );
   }
 
   if (!manifest) {
