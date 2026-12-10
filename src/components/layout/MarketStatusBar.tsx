@@ -19,7 +19,7 @@ export function MarketStatusBar() {
 
   return (
     <div
-      className={`h-7 border-t border-border-subtle flex items-center gap-2 px-4 text-[10px] ${
+      className={`h-8 border-t border-border-subtle flex items-center gap-2 px-4 text-[10px] ${
         warning ? 'bg-gold/10 text-gold' : 'bg-bg-secondary/80 text-text-muted'
       }`}
       role="status"

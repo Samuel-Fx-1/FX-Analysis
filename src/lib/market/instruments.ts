@@ -119,7 +119,7 @@ export const INSTRUMENTS: Instrument[] = [
 export const DEFAULT_SYMBOL = 'EUR/USD';
 
 /** Symbols the ticker and quote cache request by default. */
-export const DEFAULT_QUOTE_SYMBOLS = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'XAU/USD', 'SPX500'];
+export const DEFAULT_QUOTE_SYMBOLS = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'XAU/USD'];
 
 export function findInstrument(symbol: string): Instrument | undefined {
   return INSTRUMENTS.find((instrument) => instrument.symbol === symbol);

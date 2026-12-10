@@ -1,8 +1,10 @@
 import { BarChart3, Menu, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Instrument } from '../../types/market';
+import { useMarketData } from '../../hooks/useMarketData';
+import { formatPercent, formatPrice } from '../../lib/market/format';
 import { HeaderClock } from './HeaderClock';
-import { HeaderMiniChart, TickerTape } from './HeaderTradingView';
+import { TickerTape } from './HeaderTradingView';
 import { MarketStatusBar } from './MarketStatusBar';
 import { SymbolSelector } from './SymbolSelector';
 
@@ -12,6 +14,19 @@ interface HeaderProps {
   onSelectSymbol: (symbol: string) => void;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
+}
+
+function HeaderQuote({ instrument }: { instrument: Instrument }) {
+  const { snapshot } = useMarketData();
+  const quote = snapshot.quotes.find((item) => item.symbol === instrument.symbol);
+  if (!quote) return null;
+  const up = quote.changePercent >= 0;
+  return (
+    <div className="hidden md:flex items-center gap-2 rounded-lg border border-border-subtle bg-bg-card/60 px-2 py-1 font-mono text-[11px]">
+      <span className="text-text-primary">{formatPrice(quote.price, instrument.precision)}</span>
+      <span className={up ? 'text-bull' : 'text-bear'}>{formatPercent(quote.changePercent)}</span>
+    </div>
+  );
 }
 
 export function Header({ instrument, symbols, onSelectSymbol, sidebarOpen, onToggleSidebar }: HeaderProps) {
@@ -42,12 +57,12 @@ export function Header({ instrument, symbols, onSelectSymbol, sidebarOpen, onTog
           <div className="hidden sm:block w-36">
             <SymbolSelector value={instrument.symbol} onChange={onSelectSymbol} compact id="header-symbol-selector" />
           </div>
-          <HeaderMiniChart instrument={instrument} />
+          <HeaderQuote instrument={instrument} />
           <HeaderClock />
         </div>
       </div>
 
-      <div className="h-9 border-t border-border-subtle bg-bg-primary/80 overflow-hidden">
+      <div className="h-10 border-t border-border-subtle bg-bg-primary/80 overflow-hidden py-0.5">
         <TickerTape symbols={symbols} />
       </div>
       <MarketStatusBar />

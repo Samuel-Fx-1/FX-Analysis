@@ -38,8 +38,14 @@ export function Watchlist({ symbols, selected, onSelect, onRemove }: WatchlistPr
             >
               <span className="font-semibold">{instrument.label}</span>
               <span className="flex items-center gap-1.5 font-mono text-[10px]">
-                <span className="text-text-primary">{quote ? formatPrice(quote.price, instrument.precision) : '—'}</span>
-                <span className={up ? 'text-bull' : 'text-bear'}>{quote ? formatPercent(quote.changePercent) : ''}</span>
+                {quote ? (
+                  <>
+                    <span className="text-text-primary">{formatPrice(quote.price, instrument.precision)}</span>
+                    <span className={up ? 'text-bull' : 'text-bear'}>{formatPercent(quote.changePercent)}</span>
+                  </>
+                ) : (
+                  <span className="text-text-muted" title="No live price is available for this symbol from the current data source.">Unavailable</span>
+                )}
               </span>
             </button>
             <button
