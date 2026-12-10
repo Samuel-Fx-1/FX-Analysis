@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 
 export type LegalKind = 'privacy' | 'terms' | 'disclaimer';
 
@@ -43,7 +44,7 @@ const PAGES: Record<LegalKind, LegalPageContent> = {
         heading: 'Third parties',
         paragraphs: [
           'Quotes and candles come from Twelve Data. The API key stays on the server; your browser never receives it. Commitments of Traders data comes from the U.S. Commodity Futures Trading Commission public reporting service and its weekly files.',
-          'Chart widgets, the ticker and the technical-rating panel are embeds served directly by TradingView. When those widgets load, TradingView can see your IP address and may set its own cookies under its privacy policy. They are loaded only for the visualisations that use them.',
+          'Chart widgets, the ticker, the heat map and the economic calendar are embeds served directly by TradingView. When those widgets load, TradingView can see your IP address and may set its own cookies under its privacy policy. They are loaded only for the visualisations that use them.',
         ],
       },
       {
@@ -152,7 +153,7 @@ const PAGES: Record<LegalKind, LegalPageContent> = {
 
 const LAST_UPDATED = '6 December 2026';
 
-export function LegalPage({ kind }: { kind: LegalKind }) {
+export default function LegalPage({ kind }: { kind: LegalKind }) {
   const page = PAGES[kind];
 
   useEffect(() => {
@@ -162,55 +163,41 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   }, [page]);
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary">
-      <header className="border-b border-border-subtle">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <a href="/" className="flex items-center gap-2 text-sm font-bold tracking-tight">
-            <ShieldCheck size={16} className="text-gold" />
-            ProFX Analysis
-          </a>
-          <a href="/" className="inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-gold">
-            <ArrowLeft size={13} /> Back to dashboard
-          </a>
-        </div>
-      </header>
+    <article className="mx-auto max-w-3xl space-y-6">
+      <Link to="/" className="inline-flex items-center gap-1.5 text-[11px] text-text-secondary hover:text-gold">
+        <ArrowLeft size={12} /> Back to home
+      </Link>
 
-      <main id="main" className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">{page.title}</h1>
-          <p className="text-[11px] text-text-secondary">Last updated {LAST_UPDATED}</p>
-          <p className="text-sm leading-relaxed text-text-secondary">{page.intro}</p>
-        </div>
+      <div className="space-y-2">
+        <h1 className="text-2xl font-bold tracking-tight">{page.title}</h1>
+        <p className="text-[11px] text-text-secondary">Last updated {LAST_UPDATED}</p>
+        <p className="text-sm leading-relaxed text-text-secondary">{page.intro}</p>
+      </div>
 
-        {page.sections.map((section) => (
-          <section key={section.heading} className="space-y-2 border-t border-border-subtle pt-5">
-            <h2 className="text-sm font-semibold text-gold">{section.heading}</h2>
-            {section.paragraphs?.map((paragraph) => (
-              <p key={paragraph} className="text-xs leading-relaxed text-text-secondary">
-                {paragraph}
-              </p>
-            ))}
-            {section.bullets && (
-              <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-text-secondary">
-                {section.bullets.map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))}
-      </main>
+      {page.sections.map((section) => (
+        <section key={section.heading} className="space-y-2 border-t border-border-subtle pt-5">
+          <h2 className="text-sm font-semibold text-gold">{section.heading}</h2>
+          {section.paragraphs?.map((paragraph) => (
+            <p key={paragraph} className="text-xs leading-relaxed text-text-secondary">
+              {paragraph}
+            </p>
+          ))}
+          {section.bullets && (
+            <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-text-secondary">
+              {section.bullets.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
 
-      <footer className="border-t border-border-subtle">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-[11px] text-text-secondary">
-          <span>© {new Date().getFullYear()} ProFX Analysis. For education only.</span>
-          <nav aria-label="Legal" className="flex flex-wrap gap-4">
-            <a className="hover:text-gold" href="/privacy">Privacy</a>
-            <a className="hover:text-gold" href="/terms">Terms</a>
-            <a className="hover:text-gold" href="/disclaimer">Disclaimer</a>
-          </nav>
-        </div>
-      </footer>
-    </div>
+      <nav aria-label="Legal pages" className="flex flex-wrap gap-4 border-t border-border-subtle pt-4 text-[11px] text-text-secondary">
+        <Link to="/privacy" className="hover:text-gold">Privacy</Link>
+        <Link to="/terms" className="hover:text-gold">Terms</Link>
+        <Link to="/disclaimer" className="hover:text-gold">Risk disclaimer</Link>
+        <Link to="/about" className="hover:text-gold">About</Link>
+      </nav>
+    </article>
   );
 }

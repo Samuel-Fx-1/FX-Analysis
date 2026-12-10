@@ -3,12 +3,21 @@ import { BookOpen, Trash2 } from 'lucide-react';
 import { journalStats, loadJournal, rMultiple, saveJournal, type JournalEntry } from '../../lib/journal';
 import type { Instrument } from '../../types/market';
 import { formatPrice } from '../../lib/market/format';
+import { findInstrument } from '../../lib/market/instruments';
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function JournalPanel({ instrument, price }: { instrument: Instrument; price: number | null }) {
+export function JournalPanel({
+  instrument,
+  price,
+  prices = {},
+}: {
+  instrument: Instrument;
+  price: number | null;
+  prices?: Record<string, number | undefined>;
+}) {
   const [entries, setEntries] = useState<JournalEntry[]>(() => loadJournal());
   const [direction, setDirection] = useState<'long' | 'short'>('long');
   const [entry, setEntry] = useState('');
@@ -152,14 +161,17 @@ export function JournalPanel({ instrument, price }: { instrument: Instrument; pr
             <tbody>
               {entries.map((item) => {
                 const r = rMultiple(item);
+                const rowInstrument = findInstrument(item.symbol);
+                const precision = rowInstrument?.precision ?? instrument.precision;
+                const rowPrice = prices[item.symbol] ?? (item.symbol === instrument.symbol ? price : null);
                 return (
                   <tr key={item.id} className="border-b border-border-subtle/40">
                     <td className="py-1.5 px-1.5 text-text-muted font-mono">{item.openedAt}</td>
                     <td className="py-1.5 px-1.5 text-text-primary">{item.symbol}</td>
                     <td className={`py-1.5 px-1.5 ${item.direction === 'long' ? 'text-bull' : 'text-bear'}`}>{item.direction}</td>
-                    <td className="py-1.5 px-1.5 price-font text-text-secondary">{formatPrice(item.entry, instrument.precision)}</td>
-                    <td className="py-1.5 px-1.5 price-font text-text-secondary">{formatPrice(item.stop, instrument.precision)}</td>
-                    <td className="py-1.5 px-1.5 price-font text-text-secondary">{formatPrice(item.target, instrument.precision)}</td>
+                    <td className="py-1.5 px-1.5 price-font text-text-secondary">{formatPrice(item.entry, precision)}</td>
+                    <td className="py-1.5 px-1.5 price-font text-text-secondary">{formatPrice(item.stop, precision)}</td>
+                    <td className="py-1.5 px-1.5 price-font text-text-secondary">{formatPrice(item.target, precision)}</td>
                     <td className="py-1.5 px-1.5">
                       {r !== null ? (
                         <span className={r >= 0 ? 'text-bull' : 'text-bear'}>{r.toFixed(2)}R</span>
@@ -172,7 +184,7 @@ export function JournalPanel({ instrument, price }: { instrument: Instrument; pr
                             onChange={(event) =>
                               setExitDraft((current) => ({ ...current, [item.id]: event.target.value }))
                             }
-                            placeholder={price === null ? '' : formatPrice(price, instrument.precision)}
+                            placeholder={rowPrice === null ? '' : formatPrice(rowPrice, precision)}
                             className="w-20 bg-bg-card border border-border-subtle rounded px-1 py-0.5 text-[10px] price-font"
                           />
                           <button

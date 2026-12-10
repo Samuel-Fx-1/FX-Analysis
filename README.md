@@ -72,6 +72,7 @@ Only server-side names exist; nothing is prefixed with `VITE_`. Never commit `.e
 | `npm test` | Vitest run (unit tests) |
 | `npm run test:watch` | Vitest watch mode |
 | `npm run verify` | typecheck + lint + test + build, the pre-commit gate |
+| `npm run test:e2e` | Playwright checks for the TradingView widgets against the dev server |
 | `npm run lighthouse` | Production build, then Lighthouse against `vite preview`; writes `.lighthouse/report.json` |
 
 ESLint runs on the flat config in `eslint.config.js` and includes the React hooks rules and `eslint-plugin-jsx-a11y`, so accessibility problems fail the same gate as type errors. `npm test` includes the TradingView symbol, interval, country-filter and config mappings.
@@ -94,9 +95,40 @@ Every browser request goes through `src/server/api.ts`, which is shared by the V
 - **No key leakage.** The Twelve Data key stays in server memory. Provider error text is passed through `redactSecrets`, which removes the key and any `apikey`/`api_key`/`token`/`key` query value before the client sees it; a unit test asserts this.
 - **Scope.** The limiter and the market cache live in the memory of one serverless instance. They cap runaway usage per instance but are not a global quota or a substitute for provider-side limits.
 
+## Provider limits and terms
+
+Checked December 2026. Limits change, so read the source pages before relying on them.
+
+| Provider | Free limits | Licence | What we do about it |
+| --- | --- | --- | --- |
+| [Twelve Data](https://twelvedata.com/pricing) | Basic: 8 API credits/minute, 800/day, 3 markets level. One credit per symbol request. | Basic is **personal or internal use only** and **not licensed for commercial use**. Showing the data to the public (customers, visitors of a deployed site) needs a business plan. Redistribution needs a separate agreement. Attribution with a dofollow link to twelvedata.com is required wherever the data is shown publicly. | At most 8 symbols per quote cycle (one credit each), candles cached server-side per pair and timeframe, the whole `/api` surface rate-limited, and the key stays on the server. The dashboard requests at most ~9 credits per page load, so a free key covers roughly 90 refreshes a day. **A public deployment with live prices needs a business plan.** |
+| [CFTC](https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm) | Public US government data, no key, published weekly (Tuesday positions, Friday release). | Public domain in the United States; cite CFTC as the source. | One request per instrument per hour, cached server-side. The UI names CFTC and the report date. |
+| [TradingView](https://www.tradingview.com/policies/) | Free official widgets, no key, no API quota. | Attribution must stay exactly as designed; you may not remove the branding, and you may not pull the numbers out of the widget for your own calculations. Data can be real-time, delayed or end of day depending on the market. | Only official Web Components are used, branding is never hidden, and every calculated number comes from our own indicator pipeline instead of the widget. |
+
+Practical notes:
+
+- The rate limiter and the provider budget are separate. The limiter caps one client per instance; the provider cap (8 credits/minute on Basic) is shared by every instance of the deployment. With a single instance and normal use the two agree; with several instances, reduce `API_RATE_LIMIT_PER_MINUTE` or move the cache to a shared store.
+- Demo Mode uses no provider at all: `npm run dev` without `TWELVE_DATA_API_KEY` is a free, licence-safe way to demo the app.
+- TradingView widget values may differ from the app's rule score. The widget is display only; it is never an input to the score.
+
 ## Tests
 
 `npm test` covers pip value and USD conversion (FX, JPY, gold, EUR-quoted indices), position sizing and rounding, risk/reward and pips between, the rule score bounds and bias thresholds, plan invariants, scenario model scores summing to 100 across the whole score range, pip distances agreeing with the printed plan prices for FX, JPY and gold, indicator maths, journal statistics/expectancy and timezone-aware session states. The server suites cover the rate limiter, route whitelists/status codes, rate-limit headers, key redaction, weekly COT parsing and the Socrata → weekly-file fallback. `npm run verify` chains typecheck, lint, tests and build.
+
+## Browser checks (Playwright)
+
+`npm run test:e2e` starts the dev server and drives headless Chromium. Run `npx playwright install chromium` once first. The suite needs a network route to `widgets.tradingview-widget.com`.
+
+| Check | What it proves |
+| --- | --- |
+| Header | `tv-ticker-tape` and `tv-mini-chart` mount at a real height with the selected symbol |
+| Sections | Advanced Chart, Technical Analysis, Economic Calendar and Forex Table mount, keep their `symbol`/`countries`/`currencies` attributes, and fetch the official embed document |
+| Timeframe switcher | `interval` changes `240` → `60` → `1D` while the same element instance survives (no reload, no re-mount) |
+| Symbol selector | EUR/USD → USD/JPY → XAU/USD → GER40 updates the chart, mini chart, ticker and the calendar filter (`de,eu` for GER40) |
+| Fallback | Blocking the widget host shows "could not load", "Try again" and "Open on TradingView", and a retry recovers |
+| Console | No uncaught page errors while the widgets mount |
+
+The widgets render into a closed shadow root, so the checks use the element, its height, the wrapper's `aria-busy` state and the official embed request instead of internal DOM. Screenshots are written to `%TEMP%/profx-tv-shots` (or `$TMPDIR/profx-tv-shots`), never into the repository. Playwright is not part of `npm run verify` because it needs a browser and the network.
 
 ## Data sources
 
@@ -116,11 +148,11 @@ Each section shows the series timestamp it used; live rows are marked **LIVE**, 
 4. Run the post-deploy checks:
    - `/api/quotes?symbols=EUR/USD` returns `mode: "live"` with your key, or a clean `not_configured` JSON response without it.
    - `/api/cot?symbol=EUR/USD` and `/api/cot?symbol=XAU/USD` return 200. Read `source`: `cftc-socrata` is the primary path, `cftc-weekly` proves the fallback works from Vercel's network.
-   - `/privacy`, `/terms` and `/disclaimer` render the legal pages directly (the rewrites must not be shadowed by a catch-all).
+       - Deep-link a client route, for example `/analysis/eurusd/technical` and `/privacy`, and hard-refresh: both must render, not 404.
    - `curl -I` an `/assets/*` file and confirm `Cache-Control: public, max-age=31536000, immutable`; confirm no response contains the provider key.
    - Run `npm run lighthouse` locally against the same commit and compare with the scores below.
 
-The three legal routes are explicit rewrites rather than a catch-all, so assets and `/api/*` are never rewritten to `index.html`. If you deploy under a subpath, set `base` in `vite.config.ts`; API calls use relative `/api/...` URLs.
+`vercel.json` uses one catch-all rewrite, `/((?!api/).*)` → `/index.html`, so every client route (`/analysis/eurusd/technical`, `/markets`, `/tools/...`, `/learn`, `/privacy`…) survives a hard refresh. The negative lookahead keeps `/api/*` out of the rewrite, and Vercel serves real files from `dist/` (including `/assets/*`) before any rewrite runs. If you deploy under a subpath, set `base` in `vite.config.ts`; API calls use relative `/api/...` URLs.
 
 ### COT after deploy
 
@@ -132,7 +164,7 @@ The same build is used for both. Preview deployments read the same environment v
 
 ## Lighthouse
 
-`npm run lighthouse` runs the production build, starts `vite preview` on port 4173, measures the page with headless Chrome and writes `.lighthouse/report.json` (git-ignored). Current local run on the production build:
+`npm run lighthouse` runs the production build, starts `vite preview` on port 4173, measures the page with headless Chrome and writes `.lighthouse/report.json` (git-ignored). Current local run on the production build, mobile emulation with simulated throttling and no provider key:
 
 | Category | Score |
 | --- | --- |
@@ -141,7 +173,22 @@ The same build is used for both. Preview deployments read the same environment v
 | Best practices | 96 |
 | SEO | 100 |
 
-The run uses mobile emulation with simulated throttling and no provider key. Best practices is 96 because `vite preview` has no serverless functions, so the browser logs 404s for `/api/*` before the UI falls back to demo data; a deployed build with a working key does not make those requests fail. Performance is dominated by the long single-page dashboard and the official TradingView embeds (LCP ≈ 4.8 s, TBT ≈ 440 ms); CLS is 0.001. Re-run against the deployed URL with a key for the launch number.
+| Metric | Value |
+| --- | --- |
+| First contentful paint | 0.8 s |
+| Largest contentful paint | 2.5 s |
+| Total blocking time | 1.19 s |
+| Speed index | 2.9 s |
+| Cumulative layout shift | 0.00 |
+
+What the launch pass changed:
+
+- The Google Fonts stylesheet is preloaded and applied without blocking the first paint (it used to block ~1.4 s).
+- The TradingView scripts are injected after the `load` event and an idle window instead of during first paint, which moved LCP from 5.0 s to 2.5 s.
+- The four home-page score cards now mount one per idle window instead of computing four indicator sets in a single task, which cut total blocking time by more than half.
+- `--color-text-muted` was lifted to `#8b9db5` (7:1 on the card background) because the old value failed WCAG AA at 10px, which took accessibility from 96 to 100.
+
+What still limits performance: the official TradingView chunks are the largest single scripting cost under 4× CPU throttling, and a client-rendered dashboard has no server paint. Reaching 90 on throttled mobile would mean shipping fewer embeds or pre-rendering the shell. Best practices stays at 96 because `vite preview` has no serverless functions, so the browser logs 404s for `/api/*` before the UI falls back to demo data; production serves those routes. Re-run against the deployed URL with a key for the launch number.
 
 Lighthouse is a local gate, not part of `npm run verify` (it needs Chrome). Treat a regression of more than a few points as a blocker for launch changes.
 
@@ -171,6 +218,7 @@ src/components/tradingview/  reusable official Web Component loader with lazy lo
 - The CFTC weekly fallback must be confirmed once from the live deployment; see "COT after deploy".
 - There is no Content-Security-Policy yet. TradingView widgets need broad script and frame sources, so a meaningful policy requires testing against the full widget set.
 - Contract sizes (100,000 FX units, 100 oz gold, one index point) are configurable defaults — confirm them with your broker.
+- The Twelve Data Basic key is licensed for personal or internal use. Serving live prices to the public needs a business plan; see "Provider limits and terms".
 - The COT and calendar views are informational and are not inputs to the technical rule score.
 
 ## Disclaimer

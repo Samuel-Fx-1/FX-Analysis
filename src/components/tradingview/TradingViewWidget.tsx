@@ -71,6 +71,34 @@ function loadWidgetScript(src: string): Promise<void> {
   return load;
 }
 
+/**
+ * Third-party widget scripts are heavy and compete with our own first paint
+ * for the main thread, so they are injected after the page load event and an
+ * idle window. The 9s fallback keeps a busy tab from waiting forever.
+ */
+function whenIdle(): Promise<void> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    window.setTimeout(finish, 9_000);
+
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(() => finish(), { timeout: 2_500 });
+      } else {
+        window.setTimeout(finish, 600);
+      }
+    };
+
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+  });
+}
+
 function attributeName(key: string): string {
   return key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
@@ -108,6 +136,9 @@ function TradingViewWidgetComponent({
   const definition = WIDGETS[widgetType];
   const configKey = JSON.stringify(config);
   const resolvedHeight = typeof height === 'number' ? `${height}px` : height;
+  // Header widgets are only a few dozen pixels high, so they get a one-line
+  // fallback instead of the full panel with the explanation paragraph.
+  const compact = typeof height === 'number' && height <= 60;
   const symbol = typeof config.symbol === 'string' ? config.symbol : null;
 
   // Lazy-load only when the widget approaches the viewport.
@@ -156,7 +187,8 @@ function TradingViewWidgetComponent({
       if (element.getBoundingClientRect().height < 8) setStatus('failed');
     }, 15_000);
 
-    loadWidgetScript(definition.script)
+    whenIdle()
+      .then(() => loadWidgetScript(definition.script))
       .then(() => customElements.whenDefined(definition.tag))
       .then(() => {
         if (!cancelled) setStatus('ready');
@@ -198,7 +230,35 @@ function TradingViewWidgetComponent({
         </div>
       )}
 
-      {status === 'failed' && (
+      {status === 'failed' && compact && (
+        <div className="absolute inset-0 flex items-center justify-center gap-1.5 overflow-hidden rounded-lg border border-gold/20 bg-bg-card/95 px-2 text-center">
+          <AlertTriangle size={12} className="shrink-0 text-gold" aria-hidden="true" />
+          <span className="truncate text-[10px] font-semibold text-text-secondary">TradingView blocked</span>
+          <button
+            type="button"
+            onClick={retry}
+            title="Try again"
+            aria-label={`Try loading ${label} again`}
+            className="shrink-0 rounded p-0.5 text-gold hover:bg-gold/15"
+          >
+            <RotateCw size={11} />
+          </button>
+          {symbol && (
+            <a
+              href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`}
+              target="_blank"
+              rel="noreferrer noopener"
+              title="Open on TradingView"
+              aria-label={`Open ${label} on TradingView`}
+              className="shrink-0 rounded p-0.5 text-text-muted hover:text-text-primary"
+            >
+              <ExternalLink size={11} />
+            </a>
+          )}
+        </div>
+      )}
+
+      {status === 'failed' && !compact && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl border border-gold/20 bg-bg-card/95 p-4 text-center">
           <AlertTriangle size={18} className="text-gold" />
           <p className="text-xs font-semibold text-text-primary">{label} could not load</p>

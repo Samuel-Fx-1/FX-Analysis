@@ -17,7 +17,7 @@ interface HeaderProps {
 export function Header({ instrument, symbols, onSelectSymbol, sidebarOpen, onToggleSidebar }: HeaderProps) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-bg-secondary/95 backdrop-blur-xl border-b border-border-subtle">
-      <div className="flex items-center justify-between gap-3 px-4 lg:px-6 h-14">
+      <div className="flex items-center justify-between gap-3 px-4 lg:px-6 h-16">
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={onToggleSidebar}

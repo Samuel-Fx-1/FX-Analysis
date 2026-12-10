@@ -47,8 +47,11 @@ async function waitForServer() {
 let chrome;
 try {
   await waitForServer();
+  // The TradingView chart draws on canvas, which crashes the tab when GPU is
+  // disabled on some Windows builds, so acceleration is left on and only the
+  // shared-memory flag is set.
   chrome = await chromeLauncher.launch({
-    chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu'],
+    chromeFlags: ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage'],
   });
 
   const result = await lighthouse(BASE, {

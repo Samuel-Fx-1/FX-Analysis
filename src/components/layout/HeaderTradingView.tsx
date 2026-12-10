@@ -29,12 +29,12 @@ export const HeaderMiniChart = function HeaderMiniChart({ instrument }: { instru
   const config = useMemo(() => miniChartConfig(tradingViewSymbol(instrument)), [instrument]);
 
   return (
-    <div className="hidden md:block w-44">
+    <div className="hidden lg:block w-72">
       <TradingViewWidget
         widgetType="mini-chart"
         config={config}
         label={`${instrument.label} mini chart`}
-        height={40}
+        height={56}
       />
     </div>
   );

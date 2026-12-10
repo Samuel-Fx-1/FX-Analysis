@@ -16,6 +16,7 @@ npm run dev           # http://127.0.0.1:5173, /api routes emulated by a Vite mi
 npm run verify        # typecheck + lint + test + build  ← the pre-commit gate
 npm test              # Vitest
 npm run lighthouse    # production build + Lighthouse report in .lighthouse/
+npm run test:e2e      # Playwright widgets check (needs Chromium + network)
 npm run lint          # ESLint flat config (typescript-eslint + react-hooks + jsx-a11y)
 ```
 
@@ -91,7 +92,8 @@ Data flow: `useMarketData` (quotes) and `useCandles` (OHLC) → `analyzeCandles`
 - **Phase 5 (trader tools): done.** Position size + pip calculator, session clock with kill zones, CFTC COT, localStorage journal with win rate and R-multiples, price alerts, PDF export.
 - **Phase 6 (quality and launch): done.** Tests, error boundaries, skeletons, SEO meta, Lighthouse runner, legal pages, `vercel.json`, deployment docs.
 - **Phase 7 (launch hardening): done.** Shared API router with whitelists, rate limiting and CDN cache headers; provider-key redaction; COT Socrata → weekly-file fallback; scenario "probabilities" renamed to model scores with a "How this is calculated" panel; `vercel.json` and expanded env docs; Lighthouse check; privacy, terms and disclaimer pages.
-- **Known open items:** the rate limiter is per instance (see above); no Content-Security-Policy because TradingView widgets require broad script/frame sources — revisit if the widget set shrinks; the CFTC weekly fallback was verified locally but still needs one check against the live Vercel deployment; demo candles are a fixed 2025-06-25 window and are always labelled as sample.
+- **Phase 8 (multipage): done.** Home, markets, calendar, tools, journal, alerts, learn, track record and about routes, all lazy-loaded behind a shared layout.
+- **Known open items:** mobile Lighthouse performance sits at 73 (accessibility 100, best practices 96, SEO 100) because the official TradingView chunks are the largest scripting cost under 4x CPU throttling — fewer embeds or a pre-rendered shell would be needed to reach 90; the rate limiter is per instance (see above); no Content-Security-Policy because TradingView widgets require broad script/frame sources — revisit if the widget set shrinks; the CFTC weekly fallback was verified locally but still needs one check against the live Vercel deployment; demo candles are a fixed 2025-06-25 window and are always labelled as sample.
 
 ## Verification habit
 

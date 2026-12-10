@@ -3,6 +3,7 @@ import { Bell, Trash2 } from 'lucide-react';
 import { useMarketData } from '../../hooks/useMarketData';
 import { evaluateAlerts, loadAlerts, saveAlerts, type AlertCondition, type PriceAlert } from '../../lib/alerts';
 import { formatPrice } from '../../lib/market/format';
+import { findInstrument } from '../../lib/market/instruments';
 import type { Instrument } from '../../types/market';
 
 export function AlertsPanel({ instrument, price }: { instrument: Instrument; price: number | null }) {
@@ -82,7 +83,9 @@ export function AlertsPanel({ instrument, price }: { instrument: Instrument; pri
         <p className="text-[10px] text-text-muted">No alerts yet. Alerts are stored in this browser only.</p>
       ) : (
         <ul className="space-y-1.5">
-          {evaluated.map((alert) => (
+          {evaluated.map((alert) => {
+            const precision = findInstrument(alert.symbol)?.precision ?? instrument.precision;
+            return (
             <li
               key={alert.id}
               className={`flex items-center gap-2 text-[11px] rounded px-2 py-1.5 border ${
@@ -91,13 +94,13 @@ export function AlertsPanel({ instrument, price }: { instrument: Instrument; pri
             >
               <span className="font-semibold">{alert.symbol}</span>
               <span>{alert.condition === 'above' ? '≥' : '≤'}</span>
-              <span className="price-font">{formatPrice(alert.price, instrument.precision)}</span>
+              <span className="price-font">{formatPrice(alert.price, precision)}</span>
               <span className="text-[10px] text-text-muted flex-1">
                 {alert.triggered
-                  ? `triggered at ${alert.currentPrice === null ? '—' : formatPrice(alert.currentPrice, instrument.precision)}`
+                  ? `triggered at ${alert.currentPrice === null ? '—' : formatPrice(alert.currentPrice, precision)}`
                   : alert.currentPrice === null
                     ? 'waiting for price'
-                    : `last ${formatPrice(alert.currentPrice, instrument.precision)}`}
+                    : `last ${formatPrice(alert.currentPrice, precision)}`}
               </span>
               <button
                 type="button"
@@ -108,7 +111,8 @@ export function AlertsPanel({ instrument, price }: { instrument: Instrument; pri
                 <Trash2 size={11} />
               </button>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </div>
