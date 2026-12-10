@@ -170,6 +170,16 @@ const READING_LIST: ReadingItem[] = [
     description: 'Course outline for the HFA trading program.',
     href: '/books/hfa-course-outline.txt',
   },
+  {
+    title: 'Identifying chart patterns',
+    description: 'Guide to recognising common chart patterns.',
+    href: '/books/identifying-chart-patterns.txt',
+  },
+  {
+    title: 'Reminiscences of a stock operator',
+    description: 'Jesse Livermore. Classic trading narrative.',
+    href: '/books/jesse-livermore.txt',
+  },
 ];
 
 export default function LearnPage() {
