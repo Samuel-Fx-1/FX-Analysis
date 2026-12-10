@@ -227,6 +227,17 @@ src/components/layout/   header, clock, TradingView ticker/mini chart, symbol se
 src/components/tradingview/  reusable official Web Component loader with lazy loading and fallback
 ```
 
+## Telegram price alerts (optional)
+
+Alerts can be delivered by Telegram even when the browser tab is closed. Setup:
+
+1. Create a bot with @BotFather and copy its token into `TELEGRAM_BOT_TOKEN` (server-side only).
+2. Create a free Upstash Redis database and copy its REST URL and token into `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+3. On the Alerts page, enter your Telegram chat ID (from @userinfobot), click "Send test message", then register alerts.
+4. Add a free external cron (for example cron-job.org) that calls `GET https://<your-deploy>/api/alerts-check` every minute. Vercel Hobby plans only allow one cron per day, so the per-minute trigger must come from outside Vercel. Set `CRON_SECRET` and pass it as `Authorization: Bearer <secret>` to protect the endpoint.
+
+When these variables are unset, the app keeps alerts in the browser only and the endpoint returns `not_configured`.
+
 ## Known limitations
 
 - The repository has no Vercel token or account credentials, so deployment must be performed by the account owner following the steps above.
