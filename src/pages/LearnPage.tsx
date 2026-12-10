@@ -195,6 +195,11 @@ const READING_LIST: ReadingItem[] = [
     description: 'Trendline breakout trading study notes.',
     href: '/books/trendline-breakout-trading.txt',
   },
+  {
+    title: 'Trendline trading strategy secret revealed',
+    description: 'Trendline trading strategy study notes.',
+    href: '/books/trendline-trading-strategy-secret-revealed.txt',
+  },
 ];
 
 export default function LearnPage() {
