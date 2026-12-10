@@ -150,6 +150,26 @@ const READING_LIST: ReadingItem[] = [
     description: 'Additional candlestick study notes.',
     href: '/books/candle-stick.txt',
   },
+  {
+    title: 'Chart patterns',
+    description: 'Free chart patterns book: common formations and how to read them.',
+    href: '/books/chart-patterns.txt',
+  },
+  {
+    title: 'FirePips remote trading system',
+    description: 'FirePips remote trading system study notes.',
+    href: '/books/firepips-remote-trading-system.txt',
+  },
+  {
+    title: 'Forex in Urdu',
+    description: 'Forex study material in Urdu.',
+    href: '/books/forex-in-urdu.txt',
+  },
+  {
+    title: 'HFA course outline',
+    description: 'Course outline for the HFA trading program.',
+    href: '/books/hfa-course-outline.txt',
+  },
 ];
 
 export default function LearnPage() {
