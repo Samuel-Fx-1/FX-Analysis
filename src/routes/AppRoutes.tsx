@@ -12,6 +12,7 @@ const PositionSizePage = lazy(() => import('../pages/tools/PositionSizePage'));
 const PipCalculatorPage = lazy(() => import('../pages/tools/PipCalculatorPage'));
 const PropFirmPage = lazy(() => import('../pages/tools/PropFirmPage'));
 const JournalPage = lazy(() => import('../pages/JournalPage'));
+const StrategyPage = lazy(() => import('../pages/StrategyPage'));
 const AlertsPage = lazy(() => import('../pages/AlertsPage'));
 const LearnPage = lazy(() => import('../pages/LearnPage'));
 const BooksPage = lazy(() => import('../pages/BooksPage'));
@@ -39,6 +40,7 @@ export function AppRoutes() {
         <Route path="tools/pip-calculator" element={<Lazy><PipCalculatorPage /></Lazy>} />
         <Route path="tools/prop-firm" element={<Lazy><PropFirmPage /></Lazy>} />
         <Route path="journal" element={<Lazy><JournalPage /></Lazy>} />
+        <Route path="strategy" element={<Lazy><StrategyPage /></Lazy>} />
         <Route path="alerts" element={<Lazy><AlertsPage /></Lazy>} />
         <Route path="learn" element={<Lazy><LearnPage /></Lazy>} />
         <Route path="books" element={<Lazy><BooksPage /></Lazy>} />
