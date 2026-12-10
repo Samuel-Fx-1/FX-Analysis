@@ -69,6 +69,8 @@ export default function StrategyPage() {
   const [exit, setExit] = useState('');
   const [lots, setLots] = useState(1);
   const [direction, setDirection] = useState<'long' | 'short'>('long');
+  const [rrStop, setRrStop] = useState(20);
+  const [rrTarget, setRrTarget] = useState(40);
 
   const { snapshot } = useMarketData();
   const instrument = requireInstrument(calcSymbol);
@@ -287,10 +289,31 @@ export default function StrategyPage() {
             <p className="mt-2 text-[10px] text-text-muted">Excludes spread, commission, swaps and slippage. For education only.</p>
           </section>
 
-          <section className="rounded-2xl border border-border-subtle bg-bg-card/60 p-5">
-            <h2 className="text-sm font-bold text-text-primary">Risk-reward</h2>
-            <p className="mt-1 text-[11px] text-text-secondary">Compare your stop distance to your target distance. A common research target is 1:2 or better, but it depends on win rate.</p>
-            <p className="mt-3 text-[10px] text-text-muted">Use the entry/exit above: risk = |entry − stop|, reward = |target − entry|. Record both in your journal.</p>
+          <section className="rounded-2xl border border-border-subtle bg-bg-card/60 p-5" aria-label="Risk-reward calculator">
+            <h2 className="mb-3 text-sm font-bold text-text-primary">Risk-reward</h2>
+            <p className="mb-3 text-[11px] text-text-secondary">Compare your stop distance to your target distance. A common research target is 1:2 or better, but it depends on win rate.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                Stop distance (pips)
+                <input type="number" min={0} step={0.1} value={rrStop} onChange={(e) => setRrStop(Number(e.target.value))} className="mt-1 block w-full rounded-lg border border-border-subtle bg-bg-card px-2.5 py-2 text-xs text-text-primary focus:border-gold focus:outline-none" />
+              </label>
+              <label className="block text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                Target distance (pips)
+                <input type="number" min={0} step={0.1} value={rrTarget} onChange={(e) => setRrTarget(Number(e.target.value))} className="mt-1 block w-full rounded-lg border border-border-subtle bg-bg-card px-2.5 py-2 text-xs text-text-primary focus:border-gold focus:outline-none" />
+              </label>
+            </div>
+            <div className="mt-3 rounded-xl border border-gold/20 bg-gold/5 p-4">
+              {rrStop > 0 && rrTarget > 0 ? (
+                <>
+                  <div className="text-[10px] uppercase tracking-wider text-text-muted">Risk : Reward</div>
+                  <div className="price-font mt-1 text-2xl font-bold text-gold">1 : {(rrTarget / rrStop).toFixed(2)}</div>
+                  <p className="mt-1 text-[11px] text-text-secondary">Risk {rrStop} pips to make {rrTarget} pips.</p>
+                </>
+              ) : (
+                <p className="text-[11px] text-text-muted">Enter both distances to see the ratio.</p>
+              )}
+            </div>
+            <p className="mt-2 text-[10px] text-text-muted">For education only. Record both in your journal.</p>
           </section>
         </div>
       </section>
