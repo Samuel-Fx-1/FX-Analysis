@@ -35,7 +35,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['api/**/*.ts', 'src/server/**/*.ts', 'vite.config.ts', '**/*.test.ts'],
+    files: ['api/**/*.ts', 'src/server/**/*.ts', 'vite.config.ts', 'playwright.config.ts', 'e2e/**/*.ts', '**/*.test.ts'],
     languageOptions: { globals: { ...globals.node } },
   },
   {

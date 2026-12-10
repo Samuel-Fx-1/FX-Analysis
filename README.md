@@ -72,6 +72,7 @@ Only server-side names exist; nothing is prefixed with `VITE_`. Never commit `.e
 | `npm test` | Vitest run (unit tests) |
 | `npm run test:watch` | Vitest watch mode |
 | `npm run verify` | typecheck + lint + test + build, the pre-commit gate |
+| `npm run test:e2e` | Playwright checks for the TradingView widgets against the dev server |
 | `npm run lighthouse` | Production build, then Lighthouse against `vite preview`; writes `.lighthouse/report.json` |
 
 ESLint runs on the flat config in `eslint.config.js` and includes the React hooks rules and `eslint-plugin-jsx-a11y`, so accessibility problems fail the same gate as type errors. `npm test` includes the TradingView symbol, interval, country-filter and config mappings.
@@ -97,6 +98,21 @@ Every browser request goes through `src/server/api.ts`, which is shared by the V
 ## Tests
 
 `npm test` covers pip value and USD conversion (FX, JPY, gold, EUR-quoted indices), position sizing and rounding, risk/reward and pips between, the rule score bounds and bias thresholds, plan invariants, scenario model scores summing to 100 across the whole score range, pip distances agreeing with the printed plan prices for FX, JPY and gold, indicator maths, journal statistics/expectancy and timezone-aware session states. The server suites cover the rate limiter, route whitelists/status codes, rate-limit headers, key redaction, weekly COT parsing and the Socrata → weekly-file fallback. `npm run verify` chains typecheck, lint, tests and build.
+
+## Browser checks (Playwright)
+
+`npm run test:e2e` starts the dev server and drives headless Chromium. Run `npx playwright install chromium` once first. The suite needs a network route to `widgets.tradingview-widget.com`.
+
+| Check | What it proves |
+| --- | --- |
+| Header | `tv-ticker-tape` and `tv-mini-chart` mount at a real height with the selected symbol |
+| Sections | Advanced Chart, Technical Analysis, Economic Calendar and Forex Table mount, keep their `symbol`/`countries`/`currencies` attributes, and fetch the official embed document |
+| Timeframe switcher | `interval` changes `240` → `60` → `1D` while the same element instance survives (no reload, no re-mount) |
+| Symbol selector | EUR/USD → USD/JPY → XAU/USD → GER40 updates the chart, mini chart, ticker and the calendar filter (`de,eu` for GER40) |
+| Fallback | Blocking the widget host shows "could not load", "Try again" and "Open on TradingView", and a retry recovers |
+| Console | No uncaught page errors while the widgets mount |
+
+The widgets render into a closed shadow root, so the checks use the element, its height, the wrapper's `aria-busy` state and the official embed request instead of internal DOM. Screenshots are written to `%TEMP%/profx-tv-shots` (or `$TMPDIR/profx-tv-shots`), never into the repository. Playwright is not part of `npm run verify` because it needs a browser and the network.
 
 ## Data sources
 
