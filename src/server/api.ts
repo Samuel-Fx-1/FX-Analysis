@@ -1,12 +1,14 @@
 import { handleCandlesRequest } from './candles.js';
 import { handleCotRequest } from './cot.js';
 import { handleQuotesRequest } from './quotes.js';
+import { handleAlertsRequest } from './alerts.js';
 import { createRateLimiter } from './rateLimit.js';
+import type { AlertsEnv } from './alertsDelivery.js';
 
 /** 60 requests per minute per client per route is generous for a dashboard. */
 export const DEFAULT_RATE_LIMIT_PER_MINUTE = 60;
 
-const ROUTES = new Set(['/quotes', '/candles', '/cot']);
+const ROUTES = new Set(['/quotes', '/candles', '/cot', '/alerts', '/alerts/check']);
 
 export interface ApiResponse {
   status: number;
@@ -19,12 +21,19 @@ export interface ApiRouterOptions {
   fetchImpl?: typeof fetch;
   now?: () => number;
   rateLimitPerMinute?: number;
+  env?: AlertsEnv;
 }
 
 /** Reads the two deployment knobs once so every route agrees on the limit. */
 export function createApiRouterFromEnv(
-  env: { TWELVE_DATA_API_KEY?: string; API_RATE_LIMIT_PER_MINUTE?: string },
-  overrides: Omit<ApiRouterOptions, 'apiKey'> = {},
+  env: {
+    TWELVE_DATA_API_KEY?: string;
+    API_RATE_LIMIT_PER_MINUTE?: string;
+    UPSTASH_REDIS_REST_URL?: string;
+    UPSTASH_REDIS_REST_TOKEN?: string;
+    TELEGRAM_BOT_TOKEN?: string;
+  },
+  overrides: Omit<ApiRouterOptions, 'apiKey' | 'env'> = {},
 ): ApiRouter {
   const parsed = Number.parseInt(env.API_RATE_LIMIT_PER_MINUTE ?? '', 10);
   const rateLimitPerMinute = Number.isFinite(parsed)
@@ -34,6 +43,12 @@ export function createApiRouterFromEnv(
     ...overrides,
     apiKey: env.TWELVE_DATA_API_KEY,
     rateLimitPerMinute,
+    env: {
+      TWELVE_DATA_API_KEY: env.TWELVE_DATA_API_KEY,
+      UPSTASH_REDIS_REST_URL: env.UPSTASH_REDIS_REST_URL,
+      UPSTASH_REDIS_REST_TOKEN: env.UPSTASH_REDIS_REST_TOKEN,
+      TELEGRAM_BOT_TOKEN: env.TELEGRAM_BOT_TOKEN,
+    },
   });
 }
 
@@ -86,32 +101,47 @@ export function createApiRouter(options: ApiRouterOptions = {}): ApiRouter {
       return json(404, { error: { code: 'not_found', message: 'Unknown API route.' } });
     }
 
-    if (method !== 'GET' && method !== 'HEAD') {
+    // Method policy per route.
+    const allowedMethods =
+      route === '/alerts'
+        ? ['GET', 'POST', 'DELETE']
+        : route === '/alerts/check'
+          ? ['GET']
+          : ['GET', 'HEAD'];
+    const allowHeader =
+      route === '/alerts'
+        ? 'GET, POST, DELETE'
+        : 'GET';
+    if (!allowedMethods.includes(method)) {
       return json(
         405,
-        { error: { code: 'method_not_allowed', message: 'Use GET.' } },
-        { Allow: 'GET' },
+        { error: { code: 'method_not_allowed', message: `Use ${allowedMethods.join(', ')}.` } },
+        { Allow: allowHeader },
       );
     }
 
-    const decision = limiter.consume(`${route}:${clientId}`);
-    const limitHeaders = {
-      'X-RateLimit-Limit': String(decision.limit),
-      'X-RateLimit-Remaining': String(decision.remaining),
-      'X-RateLimit-Reset': String(decision.resetAt),
-    };
-
-    if (!decision.allowed) {
-      return json(
-        429,
-        {
-          error: {
-            code: 'rate_limited',
-            message: `Too many requests. Try again in ${decision.retryAfter} seconds.`,
+    // The cron endpoint is not client-rate-limited.
+    const skipRateLimit = route === '/alerts/check';
+    const limitHeaders: Record<string, string> = {};
+    if (!skipRateLimit) {
+      const decision = limiter.consume(`${route}:${clientId}`);
+      Object.assign(limitHeaders, {
+        'X-RateLimit-Limit': String(decision.limit),
+        'X-RateLimit-Remaining': String(decision.remaining),
+        'X-RateLimit-Reset': String(decision.resetAt),
+      });
+      if (!decision.allowed) {
+        return json(
+          429,
+          {
+            error: {
+              code: 'rate_limited',
+              message: `Too many requests. Try again in ${decision.retryAfter} seconds.`,
+            },
           },
-        },
-        { ...limitHeaders, 'Retry-After': String(decision.retryAfter) },
-      );
+          { ...limitHeaders, 'Retry-After': String(decision.retryAfter) },
+        );
+      }
     }
 
     const result =
@@ -124,11 +154,20 @@ export function createApiRouter(options: ApiRouterOptions = {}): ApiRouter {
               apiKey,
               fetchImpl,
             )
-          : await handleCotRequest(params.get('symbol'), fetchImpl);
+          : route === '/cot'
+            ? await handleCotRequest(params.get('symbol'), fetchImpl)
+            : route === '/alerts'
+              ? await handleAlertsRequest(method, params, options.env ?? {}, fetchImpl)
+              : route === '/alerts/check'
+                ? await (await import('./alertsCheck.js')).handleAlertsCheckRequest(
+                    options.env ?? {},
+                    fetchImpl,
+                  )
+                : { status: 404, body: { error: { code: 'not_found', message: 'Unknown API route.' } } };
 
     return json(result.status, result.body, limitHeaders, {
-      maxAge: result.maxAge,
-      staleWhileRevalidate: result.staleWhileRevalidate,
+      maxAge: (result as { maxAge?: number }).maxAge,
+      staleWhileRevalidate: (result as { staleWhileRevalidate?: number }).staleWhileRevalidate,
     });
   }
 

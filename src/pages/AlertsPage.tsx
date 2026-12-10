@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BellRing } from 'lucide-react';
 import { AlertsPanel } from '../components/panels/AlertsPanel';
+import { TelegramAlertsPanel } from '../components/panels/TelegramAlertsPanel';
 import { InstrumentPicker } from '../components/tools/InstrumentPicker';
 import { Badge, BulletPoint } from '../components/ui';
 import { useMarketData } from '../hooks/useMarketData';
@@ -39,8 +40,8 @@ export default function AlertsPage() {
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">Alerts</p>
         <h1 className="text-2xl font-bold text-text-primary">Local price alerts</h1>
         <p className="max-w-3xl text-sm text-text-secondary">
-          Alerts are checked against quotes while ProFX is open in this browser. They are stored locally and do not send
-          push notifications, email or server-side orders.
+          In-browser alerts are checked against quotes while ProFX is open in this browser. Telegram alerts (below) are
+          stored on the server and fire even when the tab is closed, when the server is configured for delivery.
         </p>
       </header>
 
@@ -73,6 +74,9 @@ export default function AlertsPage() {
               <li>• Refreshes when the header quote poll runs; it is not a tick-by-tick feed.</li>
               <li>• Survives a reload because it is saved in localStorage.</li>
             </ul>
+          </div>
+          <div className="rounded-2xl border border-border-subtle bg-bg-card/50 p-4">
+            <TelegramAlertsPanel instrument={instrument} price={quote?.price ?? null} />
           </div>
           <div className="rounded-2xl border border-border-subtle bg-bg-card/50 p-4">
             <h2 className="text-xs font-bold text-text-primary">Limitations</h2>
