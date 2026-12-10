@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, ExternalLink } from 'lucide-react';
 import { Badge } from '../components/ui';
 import { pairSlug } from '../lib/market/pairs';
+import { BOOKS } from '../lib/books';
 import { useWorkspace } from '../routes/workspace';
 
 type Category = 'Structure' | 'Indicator' | 'Risk';
@@ -123,89 +124,25 @@ const TERMS: Term[] = [
 
 const FILTERS: Array<'All' | Category> = ['All', 'Structure', 'Indicator', 'Risk'];
 
-interface ReadingItem {
-  title: string;
-  description: string;
-  href: string;
-}
-
-const READING_LIST: ReadingItem[] = [
-  {
-    title: 'Beginner\'s guide to trading',
-    description: 'Jeff & Nath. Introductory guide to trading concepts and market basics.',
-    href: '/books/beginners-guide',
-  },
-  {
-    title: 'Technical analysis: technical indicators',
-    description: 'Chapter 2.3. Trending, oscillating and volatility indicators explained.',
-    href: '/books/technical-indicators',
-  },
-  {
-    title: 'Candlestick patterns',
-    description: 'Single, two- and three-candle formations and how to read them.',
-    href: '/books/candlesticks',
-  },
-  {
-    title: 'Candle stick (study notes)',
-    description: 'Additional candlestick study notes.',
-    href: '/books/candle-stick',
-  },
-  {
-    title: 'Chart patterns',
-    description: 'Free chart patterns book: common formations and how to read them.',
-    href: '/books/chart-patterns',
-  },
-  {
-    title: 'FirePips remote trading system',
-    description: 'FirePips remote trading system study notes.',
-    href: '/books/firepips-remote-trading-system',
-  },
-  {
-    title: 'Forex in Urdu',
-    description: 'Forex study material in Urdu.',
-    href: '/books/forex-in-urdu',
-  },
-  {
-    title: 'HFA course outline',
-    description: 'Course outline for the HFA trading program.',
-    href: '/books/hfa-course-outline',
-  },
-  {
-    title: 'Identifying chart patterns',
-    description: 'Guide to recognising common chart patterns.',
-    href: '/books/identifying-chart-patterns',
-  },
-  {
-    title: 'Reminiscences of a stock operator',
-    description: 'Jesse Livermore. Classic trading narrative.',
-    href: '/books/jesse-livermore',
-  },
-  {
-    title: 'Trading planner',
-    description: 'Trading planner study notes.',
-    href: '/books/trading-planner',
-  },
-  {
-    title: 'Trend LTF HTM',
-    description: 'Trend and lower-timeframe study notes.',
-    href: '/books/trend-ltf-htm',
-  },
-  {
-    title: 'Trendline breakout trading',
-    description: 'Trendline breakout trading study notes.',
-    href: '/books/trendline-breakout-trading',
-  },
-  {
-    title: 'Trendline trading strategy secret revealed',
-    description: 'Trendline trading strategy study notes.',
-    href: '/books/trendline-trading-strategy-secret-revealed',
-  },
-];
 
 export default function LearnPage() {
   const { lastPair } = useWorkspace();
   const [filter, setFilter] = useState<'All' | Category>('All');
   const visible = filter === 'All' ? TERMS : TERMS.filter((term) => term.category === filter);
+  const [availableSlugs, setAvailableSlugs] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    fetch('/book-pages/index.json')
+      .then((r) => (r.ok ? r.json() : { books: [] }))
+      .then((data) => {
+        const slugs = new Set<string>();
+        if (Array.isArray(data?.books)) {
+          for (const b of data.books) if (b?.slug) slugs.add(b.slug);
+        }
+        setAvailableSlugs(slugs);
+      })
+      .catch(() => setAvailableSlugs(new Set()));
+  }, []);
 
   useEffect(() => {
     document.title = 'Learn · ProFX Analysis';
@@ -275,20 +212,29 @@ export default function LearnPage() {
           Study notes extracted from trading references. They are educational material, not advice, and not a strategy.
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {READING_LIST.map((item) => (
-            <li key={item.href} className="rounded-lg border border-border-subtle bg-bg-elevated/40 p-3">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-xs font-semibold text-text-primary">{item.title}</h3>
-                <Link
-                  to={item.href}
-                  className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-gold hover:underline"
-                >
-                  Open <ExternalLink size={10} />
-                </Link>
-              </div>
-              <p className="mt-1 text-[10px] leading-relaxed text-text-secondary">{item.description}</p>
-            </li>
-          ))}
+          {BOOKS.map((book) => {
+            const available = availableSlugs.has(book.slug);
+            return (
+              <li key={book.slug} className="rounded-lg border border-border-subtle bg-bg-elevated/40 p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-xs font-semibold text-text-primary">{book.title}</h3>
+                  {available ? (
+                    <Link
+                      to={`/books/${book.slug}`}
+                      className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-gold hover:underline"
+                    >
+                      Open <ExternalLink size={10} />
+                    </Link>
+                  ) : (
+                    <span className="inline-flex shrink-0 items-center rounded-full border border-border-subtle bg-bg-card px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-text-muted">
+                      Coming soon
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-[10px] leading-relaxed text-text-secondary">{book.description}</p>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
