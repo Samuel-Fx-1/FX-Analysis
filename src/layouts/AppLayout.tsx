@@ -85,13 +85,13 @@ export function AppLayout() {
           type="button"
           aria-label="Close navigation"
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 top-[136px] z-30 bg-black/50 lg:hidden"
+          className="fixed inset-0 top-[92px] lg:top-[136px] z-30 bg-black/50 lg:hidden"
         />
       )}
 
       <aside
         aria-label="Site navigation"
-        className={`fixed top-[136px] left-0 bottom-0 w-64 bg-bg-secondary/95 backdrop-blur-xl border-r border-border-subtle z-40 overflow-y-auto transform transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed top-[92px] lg:top-[136px] left-0 bottom-0 w-64 bg-bg-secondary/95 backdrop-blur-xl border-r border-border-subtle z-40 overflow-y-auto transform transition-transform duration-300 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -143,7 +143,7 @@ export function AppLayout() {
         </div>
       </aside>
 
-      <main id="main" tabIndex={-1} className="lg:ml-64 pt-[136px] focus:outline-none">
+      <main id="main" tabIndex={-1} className="lg:ml-64 pt-[92px] lg:pt-[136px] focus:outline-none">
         <div className="max-w-5xl mx-auto p-4 lg:p-6 space-y-6">
           <Outlet />
           <footer className="border-t border-border-subtle pt-6 text-center text-[10px] text-text-secondary space-y-2">
