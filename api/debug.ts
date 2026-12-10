@@ -1,7 +1,7 @@
 import { readdirSync, existsSync } from 'fs';
-import { join } from 'path';
 
-export default async function handler(req: any, res: any) {
+
+export default async function handler(_req: any, res: any) {
   const out: any = { cwd: process.cwd(), task: {} };
   try { out.task.root = readdirSync('/var/task'); } catch (e: any) { out.task.rootErr = e.message; }
   try { out.task.src = existsSync('/var/task/src/server/api.js'); } catch (e: any) { out.task.srcErr = e.message; }

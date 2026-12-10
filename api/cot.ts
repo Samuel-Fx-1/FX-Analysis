@@ -1,4 +1,4 @@
-import { createApiRouterFromEnv, sendApiResponse } from '../src/server/api';
+import { createApiRouterFromEnv, sendApiResponse } from '../src/server/api.js';
 
 /**
  * Vercel serverless function: GET /api/cot
