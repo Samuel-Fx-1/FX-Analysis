@@ -38,4 +38,3 @@ export const BOOKS: BookEntry[] = [
   { slug: 'trendline-breakout-trading', title: 'Trendline breakout trading', description: 'Trendline breakout trading study notes.', category: 'Chart patterns' },
   { slug: 'trendline-trading-strategy-secret-revealed', title: 'Trendline trading strategy secret revealed', description: 'Trendline trading strategy study notes.', category: 'Trading systems' },
 ];
-EOF

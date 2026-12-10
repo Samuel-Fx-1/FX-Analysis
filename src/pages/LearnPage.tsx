@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, ExternalLink } from 'lucide-react';
 import { Badge } from '../components/ui';
 import { pairSlug } from '../lib/market/pairs';
-import { BOOKS } from '../lib/books';
+import { BOOKS } from '../data/books';
 import { useWorkspace } from '../routes/workspace';
 
 type Category = 'Structure' | 'Indicator' | 'Risk';

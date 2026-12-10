@@ -218,4 +218,3 @@ export default function BooksPage() {
     </div>
   );
 }
-EOF
