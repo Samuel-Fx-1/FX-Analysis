@@ -14,6 +14,8 @@ const PropFirmPage = lazy(() => import('../pages/tools/PropFirmPage'));
 const JournalPage = lazy(() => import('../pages/JournalPage'));
 const AlertsPage = lazy(() => import('../pages/AlertsPage'));
 const LearnPage = lazy(() => import('../pages/LearnPage'));
+const BooksPage = lazy(() => import('../pages/BooksPage'));
+const BookReaderPage = lazy(() => import('../pages/BookReaderPage'));
 const TrackRecordPage = lazy(() => import('../pages/TrackRecordPage'));
 const AboutPage = lazy(() => import('../pages/AboutPage'));
 const LegalPage = lazy(() => import('../pages/LegalPage'));
@@ -39,6 +41,8 @@ export function AppRoutes() {
         <Route path="journal" element={<Lazy><JournalPage /></Lazy>} />
         <Route path="alerts" element={<Lazy><AlertsPage /></Lazy>} />
         <Route path="learn" element={<Lazy><LearnPage /></Lazy>} />
+        <Route path="books" element={<Lazy><BooksPage /></Lazy>} />
+        <Route path="books/:slug" element={<Lazy><BookReaderPage /></Lazy>} />
         <Route path="track-record" element={<Lazy><TrackRecordPage /></Lazy>} />
         <Route path="about" element={<Lazy><AboutPage /></Lazy>} />
         <Route path="privacy" element={<Lazy><LegalPage kind="privacy" /></Lazy>} />
