@@ -180,6 +180,21 @@ const READING_LIST: ReadingItem[] = [
     description: 'Jesse Livermore. Classic trading narrative.',
     href: '/books/jesse-livermore.txt',
   },
+  {
+    title: 'Trading planner',
+    description: 'Trading planner study notes.',
+    href: '/books/trading-planner.txt',
+  },
+  {
+    title: 'Trend LTF HTM',
+    description: 'Trend and lower-timeframe study notes.',
+    href: '/books/trend-ltf-htm.txt',
+  },
+  {
+    title: 'Trendline breakout trading',
+    description: 'Trendline breakout trading study notes.',
+    href: '/books/trendline-breakout-trading.txt',
+  },
 ];
 
 export default function LearnPage() {
