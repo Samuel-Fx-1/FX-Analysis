@@ -13,6 +13,7 @@
     "lighthouse": "node scripts/lighthouse.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "backtest": "vitest run src/lib/backtest",
     "test:e2e": "playwright test",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build"
   },
