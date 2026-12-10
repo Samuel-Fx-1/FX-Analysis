@@ -72,6 +72,8 @@ export interface JournalStats {
   avgR: number | null;
   bestR: number | null;
   worstR: number | null;
+  avgWin: number | null;
+  avgLoss: number | null;
 }
 
 export function journalStats(entries: JournalEntry[]): JournalStats {
@@ -79,8 +81,10 @@ export function journalStats(entries: JournalEntry[]): JournalStats {
     .map((entry) => rMultiple(entry))
     .filter((value): value is number => value !== null);
 
-  const wins = results.filter((value) => value > 0).length;
-  const losses = results.filter((value) => value < 0).length;
+  const winResults = results.filter((value) => value > 0);
+  const lossResults = results.filter((value) => value < 0);
+  const wins = winResults.length;
+  const losses = lossResults.length;
   const totalR = results.reduce((sum, value) => sum + value, 0);
 
   return {
@@ -94,16 +98,19 @@ export function journalStats(entries: JournalEntry[]): JournalStats {
     avgR: results.length === 0 ? null : totalR / results.length,
     bestR: results.length === 0 ? null : Math.max(...results),
     worstR: results.length === 0 ? null : Math.min(...results),
+    avgWin: wins === 0 ? null : winResults.reduce((sum, value) => sum + value, 0) / wins,
+    avgLoss: losses === 0 ? null : Math.abs(lossResults.reduce((sum, value) => sum + value, 0) / losses),
   };
 }
 
-/** Expected R with the sample win rate, shown only once trades exist. */
+/**
+ * Expected R per closed trade from the sample's average win and average loss.
+ * It is descriptive of this journal only; it is not a forward forecast.
+ */
 export function expectancyR(stats: JournalStats): number | null {
   if (stats.closed === 0 || stats.winRate === null) return null;
   const winRate = stats.winRate / 100;
-  const wins = stats.totalR > 0 ? stats.bestR ?? 0 : 0;
-  if (wins <= 0) return null;
-
-  const losses = Math.abs(stats.worstR ?? 0);
-  return winRate * wins - (1 - winRate) * losses;
+  const averageWin = stats.avgWin ?? 0;
+  const averageLoss = stats.avgLoss ?? 0;
+  return winRate * averageWin - (1 - winRate) * averageLoss;
 }

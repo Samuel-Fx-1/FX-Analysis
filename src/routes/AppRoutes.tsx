@@ -13,6 +13,10 @@ const PipCalculatorPage = lazy(() => import('../pages/tools/PipCalculatorPage'))
 const PropFirmPage = lazy(() => import('../pages/tools/PropFirmPage'));
 const JournalPage = lazy(() => import('../pages/JournalPage'));
 const AlertsPage = lazy(() => import('../pages/AlertsPage'));
+const LearnPage = lazy(() => import('../pages/LearnPage'));
+const TrackRecordPage = lazy(() => import('../pages/TrackRecordPage'));
+const AboutPage = lazy(() => import('../pages/AboutPage'));
+const LegalPage = lazy(() => import('../pages/LegalPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 function Lazy({ children }: { children: ReactNode }) {
@@ -34,6 +38,12 @@ export function AppRoutes() {
         <Route path="tools/prop-firm" element={<Lazy><PropFirmPage /></Lazy>} />
         <Route path="journal" element={<Lazy><JournalPage /></Lazy>} />
         <Route path="alerts" element={<Lazy><AlertsPage /></Lazy>} />
+        <Route path="learn" element={<Lazy><LearnPage /></Lazy>} />
+        <Route path="track-record" element={<Lazy><TrackRecordPage /></Lazy>} />
+        <Route path="about" element={<Lazy><AboutPage /></Lazy>} />
+        <Route path="privacy" element={<Lazy><LegalPage kind="privacy" /></Lazy>} />
+        <Route path="terms" element={<Lazy><LegalPage kind="terms" /></Lazy>} />
+        <Route path="disclaimer" element={<Lazy><LegalPage kind="disclaimer" /></Lazy>} />
         <Route path="*" element={<Lazy><NotFoundPage /></Lazy>} />
       </Route>
     </Routes>
