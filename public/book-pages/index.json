@@ -1,3 +1,88 @@
 {
-  "books": []
+  "books": [
+    {
+      "slug": "beginners-guide",
+      "title": "Beginners Guide",
+      "pages": 92,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "candle-stick",
+      "title": "Candle Stick",
+      "pages": 12,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "candlesticks",
+      "title": "Candlesticks",
+      "pages": 15,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "chart-patterns",
+      "title": "Chart Patterns",
+      "pages": 7,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "firepips-remote-trading-system",
+      "title": "Firepips Remote Trading System",
+      "pages": 5,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "forex-in-urdu",
+      "title": "Forex In Urdu",
+      "pages": 8,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "hfa-course-outline",
+      "title": "Hfa Course Outline",
+      "pages": 3,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "identifying-chart-patterns",
+      "title": "Identifying Chart Patterns",
+      "pages": 49,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "jesse-livermore",
+      "title": "Jesse Livermore",
+      "pages": 263,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "technical-indicators",
+      "title": "Technical Indicators",
+      "pages": 20,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "trading-planner",
+      "title": "Trading Planner",
+      "pages": 29,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "trend-ltf-htm",
+      "title": "Trend Ltf Htm",
+      "pages": 8,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "trendline-breakout-trading",
+      "title": "Trendline Breakout Trading",
+      "pages": 63,
+      "cover": "cover.webp"
+    },
+    {
+      "slug": "trendline-trading-strategy-secret-revealed",
+      "title": "Trendline Trading Strategy Secret Revealed",
+      "pages": 114,
+      "cover": "cover.webp"
+    }
+  ]
 }
