@@ -273,7 +273,8 @@ export default function BookReaderPage() {
               <img
                 src={`/book-pages/${slug}/page-${String(n).padStart(3, '0')}.webp`}
                 alt={`Page ${n}`}
-                loading="lazy"
+                loading={n <= 2 ? 'eager' : 'lazy'}
+                fetchPriority={n <= 2 ? 'high' : 'auto'}
                 width={manifest.width}
                 height={manifest.height}
                 onLoad={() => setLoaded((prev) => new Set(prev).add(n))}

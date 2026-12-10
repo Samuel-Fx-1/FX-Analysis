@@ -212,29 +212,20 @@ export default function LearnPage() {
           Study notes extracted from trading references. They are educational material, not advice, and not a strategy.
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {BOOKS.map((book) => {
-            const available = availableSlugs.has(book.slug);
-            return (
-              <li key={book.slug} className="rounded-lg border border-border-subtle bg-bg-elevated/40 p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-xs font-semibold text-text-primary">{book.title}</h3>
-                  {available ? (
-                    <Link
-                      to={`/books/${book.slug}`}
-                      className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-gold hover:underline"
-                    >
-                      Open <ExternalLink size={10} />
-                    </Link>
-                  ) : (
-                    <span className="inline-flex shrink-0 items-center rounded-full border border-border-subtle bg-bg-card px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-text-muted">
-                      Coming soon
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1 text-[10px] leading-relaxed text-text-secondary">{book.description}</p>
-              </li>
-            );
-          })}
+          {BOOKS.filter((book) => availableSlugs.has(book.slug)).map((book) => (
+            <li key={book.slug} className="rounded-lg border border-border-subtle bg-bg-elevated/40 p-3">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-xs font-semibold text-text-primary">{book.title}</h3>
+                <Link
+                  to={`/books/${book.slug}`}
+                  className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-gold hover:underline"
+                >
+                  Open <ExternalLink size={10} />
+                </Link>
+              </div>
+              <p className="mt-1 text-[10px] leading-relaxed text-text-secondary">{book.description}</p>
+            </li>
+          ))}
         </ul>
       </section>
 
