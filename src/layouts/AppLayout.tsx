@@ -92,7 +92,7 @@ export function AppLayout() {
       <aside
         aria-label="Site navigation"
         className={`fixed top-[92px] lg:top-[136px] left-0 bottom-0 w-64 bg-bg-secondary/95 backdrop-blur-xl border-r border-border-subtle z-40 overflow-y-auto transform transition-transform duration-300 lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full max-lg:hidden'
         }`}
       >
         <div className="p-3 space-y-4">

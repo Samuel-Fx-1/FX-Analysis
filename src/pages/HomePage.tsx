@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -53,22 +53,40 @@ const TOOLKIT = [
   { to: '/strategy', icon: Clock, title: 'Session clock', text: 'Which markets are open now.' },
 ];
 
-function useStagedCount(total: number): number {
-  const [mounted, setMounted] = useState(0);
+/**
+ * Mounts a below-the-fold block only when it approaches the viewport. The
+ * price snapshot is the fourth section on mobile, so its four candle series
+ * and reports no longer compete with the hero for the main thread on load.
+ */
+function useInViewMount<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    if (total === 0) return;
-    let cancelled = false;
-    let index = 0;
-    const step = () => { if (cancelled) return; index += 1; setMounted(index); if (index < total) schedule(); };
-    const schedule = () => { if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(step, { timeout: 600 }); else window.setTimeout(step, 80); };
-    schedule();
-    return () => { cancelled = true; };
-  }, [total]);
-  return mounted;
+    const node = ref.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setMounted(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setMounted(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, mounted };
 }
 
 function ScoreCardSlot() {
-  return <div className="rounded-xl border border-border-subtle bg-bg-card/40 p-4" aria-hidden="true"><div className="h-4 w-24 rounded bg-bg-elevated/60" /><div className="mt-4 h-5 w-20 rounded bg-bg-elevated/50" /><div className="mt-3 h-3 w-2/3 rounded bg-bg-elevated/40" /></div>;
+  // Same height as a loaded card (188px at mobile width) so swapping the slot
+  // for the card does not move the rest of the page and force a full re-layout.
+  return <div className="min-h-[188px] rounded-xl border border-border-subtle bg-bg-card/40 p-4" aria-hidden="true"><div className="h-4 w-24 rounded bg-bg-elevated/60" /><div className="mt-4 h-5 w-20 rounded bg-bg-elevated/50" /><div className="mt-3 h-3 w-2/3 rounded bg-bg-elevated/40" /></div>;
 }
 
 function ScoreCard({ symbol }: { symbol: string }) {
@@ -78,7 +96,7 @@ function ScoreCard({ symbol }: { symbol: string }) {
   const quote = snapshot.quotes.find((item) => item.symbol === symbol);
   const leading = report?.scenarios[0] ?? null;
   return (
-    <Link to={`/analysis/${pairSlug(symbol)}/summary`} className="group rounded-xl border border-border-subtle bg-bg-card/60 p-4 transition-colors hover:border-gold/40 hover:bg-bg-card">
+    <Link to={`/analysis/${pairSlug(symbol)}/summary`} className="group min-h-[188px] rounded-xl border border-border-subtle bg-bg-card/60 p-4 transition-colors hover:border-gold/40 hover:bg-bg-card">
       <div className="flex items-start justify-between gap-2">
         <div><div className="text-sm font-bold text-text-primary group-hover:text-gold">{instrument.label}</div><div className="mt-0.5 text-[10px] text-text-muted">{instrument.group}</div></div>
         {report ? <Badge variant={report.bias === 'bullish' ? 'bull' : report.bias === 'bearish' ? 'bear' : 'neutral'}>{report.bias}</Badge> : <span className="text-[10px] text-text-muted">{status === 'error' ? 'sample' : 'loading'}</span>}
@@ -127,7 +145,7 @@ export default function HomePage() {
   const sparkValues = useMemo(() => series.candles.slice(-24).map((c: { close: number }) => c.close), [series]);
 
   const scoreSymbols = watchlist.slice(0, 4);
-  const mountedScores = useStagedCount(scoreSymbols.length);
+  const { ref: scoreGridRef, mounted: scoresMounted } = useInViewMount<HTMLDivElement>();
 
   // returning user data
   const [continueBook, setContinueBook] = useState<{ title: string; page: number; pages: number; slug: string } | null>(null);
@@ -281,7 +299,7 @@ export default function HomePage() {
           <div><h2 id="market-snapshot-heading" className="text-lg font-bold text-text-primary">Today's market snapshot</h2><p className="text-xs text-text-secondary">A 4H-only score for the first four instruments in your watchlist. Open a pair for daily and weekly filters.</p></div>
           <span className="text-[10px] text-text-muted">Not backtested · not probabilities</span>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">{scoreSymbols.map((symbol, index) => index < mountedScores ? <ScoreCard key={symbol} symbol={symbol} /> : <ScoreCardSlot key={symbol} />)}</div>
+        <div ref={scoreGridRef} className="grid gap-3 sm:grid-cols-2">{scoreSymbols.map((symbol) => scoresMounted ? <ScoreCard key={symbol} symbol={symbol} /> : <ScoreCardSlot key={symbol} />)}</div>
         <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded-xl border border-border-subtle bg-bg-card/40 p-4">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-gold">Sessions open now</div>
